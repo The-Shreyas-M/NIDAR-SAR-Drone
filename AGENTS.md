@@ -97,13 +97,22 @@
 - 9 packages: nidar_msgs, nidar_bringup, nidar_camera, nidar_lidar, nidar_flight, nidar_gcs, nidar_navigation, nidar_perception, nidar_slam.
 - Launch: `ros2 launch nidar_bringup onboard.launch.py fcu_url:=/dev/ttyAMA0:921600` (MAVROS apm, RPLidar C1, IMX500, EKF, SLAM, ArUco, mission manager).
 - MAVROS uses `apm.launch` (ArduPilot). FC via UART on `/dev/ttyAMA0` (override with fcu_url arg).
-- LiDAR package: `lgdx_rplidar_c1`, executable `rplidar_c1_node`.
+- LiDAR package: `nidar_lidar`, executable `lidar_node`. Publishes `/scan` (sensor_msgs/LaserScan), `/lidar/status` (diagnostic), `/lidar/info`.
 - Custom messages in `nidar_msgs`: PersonDetection, PersonDetectionArray, MissionCommand, LaunchpadPose.
-- Entry points: imx500_detector, imx500_video_publisher, aruco_detector, person_fusion, offboard_control, mission_manager, gcs_node.
+- Entry points: imx500_detector, imx500_video_publisher, aruco_detector, person_fusion, offboard_control, mission_manager, gcs_node, lidar_node.
 - Node stubs only - real logic TBD per phase. SLAM config in nidar_slam/config/slam_toolbox.yaml.
-- FC permission: user in dialout group (needed for UART). LiDAR not yet connected (/dev/ttyUSB0 absent).
+- FC permission: user in dialout group (needed for UART). LiDAR connects via USB (`/dev/ttyUSB0` or `/dev/rplidar` via udev).
 - Workspace: `~/nidar_ws` on Pi, src in repo at `ros/src/`. Build: `cd ~/nidar_ws && source /opt/ros/lyrical/setup.bash && colcon build --symlink-install`.
 - `.bashrc` auto-sources ROS 2 + workspace. `~/build_nidar.sh` for rebuilds. `ROS_DOMAIN_ID=21`.
+
+## RPLidar C1M1 R2 (USB, verified)
+- Driver: `sllidar_ros2` (RoboSense fork). Install: `bash ~/nidar_ws/ros/install_lidar_driver.sh`.
+- Udev rules: `pi/udev/99-rplidar.rules` → `/etc/udev/rules.d/` creates persistent `/dev/rplidar`.
+- Node: `nidar_lidar/lidar_node` wraps sllidar_ros2 with health monitoring (auto-reconnect on stall > 2s).
+- Topics: `/scan` (sensor_msgs/LaserScan, 1081 points @ 0.367°, 12m max), `/lidar/status`, `/lidar/info`.
+- Parameters: `serial_port` (default `/dev/rplidar`), `baudrate` (default 460800), `scan_mode` (default `D360` for R2).
+- EKF config: Already set at `nidar_bringup/config/ekf.yaml` (odom_frame: odom, base_frame: base_link).
+- SLAM config: `nidar_slam/config/slam_toolbox.yaml` (mode: mapping, resolution: 0.05m, max_laser_range: 12.0, 0.05m).
 
 ## Rules for future sessions
 - Pi is the executable source of truth. Before writing Netplan /

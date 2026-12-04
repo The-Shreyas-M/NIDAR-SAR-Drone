@@ -8,11 +8,18 @@
 - [x] Onboard launch (MAVROS apm, RPLidar C1, IMX500, EKF, SLAM, ArUco, mission mgr)
 - [x] ROS 2 bags recorded (detections + 2-min video) and pushed sample to repo
 - [x] GitHub repo created (public): https://github.com/The-Shreyas-M/NIDAR-SAR-Drone
+- [x] RPLidar C1M1 R2 driver infrastructure:
+  - sllidar_ros2 install script (`ros/install_lidar_driver.sh`)
+  - nidar_lidar wrapper node with health monitoring (`ros/src/nidar_lidar/nidar_lidar/lidar_node.py`)
+  - udev rules for persistent `/dev/rplidar` symlink (`pi/udev/99-rplidar.rules`)
+  - Updated INSTALL.md with lidar installation and troubleshooting
+  - Updated onboard.launch.py for lidar_node integration with parameters
 
 ## Phase 2 — Drivers (needs hardware)
-- [ ] Connect RPLidar C1 to /dev/ttyUSB0, verify /scan
+- [ ] Install sllidar_ros2 driver on Pi: `bash ~/nidar_ws/ros/install_lidar_driver.sh`
+- [ ] Plug RPLidar C1M1 R2 into Pi USB, verify `/dev/rplidar` exists
+- [ ] Run test: `ros2 run nidar_lidar lidar_node` → verify `/scan` topic
 - [ ] Wire Pixhawk TELEM2 → Pi UART (/dev/ttyAMA0, 921600), verify /mavros/state
-- [ ] Implement nidar_lidar wrapper node
 - [ ] Verify EKF fuses IMU + odometry → /odom, /tf
 
 ## Phase 3 — Perception

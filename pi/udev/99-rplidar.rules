@@ -1,0 +1,63 @@
+# udev rules for RPLidar C1M1 R2
+# Creates persistent symlink: /dev/rplidar
+# Permissions: 0666 (user/dialout group) so ros2 nodes can access without sudo
+#
+# Usage on Pi:
+#   sudo cp 99-rplidar.rules /etc/udev/rules.d/
+#   sudo udevadm control --reload-rules
+#   sudo udevadm trigger
+#   ls -l /dev/rplidar
+#
+# Troubleshooting:
+#   udevadm info -a -n /dev/rplidar  (to see device attributes)
+#   udevadm test /sys/class/tty/rplidar  (simulate rules)
+#
+# Check PID/VID:
+#   lsusb | grep RPLidar
+#   lsusb -v | grep -A 20 "iProduct.*1081"  (C1M1 R2)
+
+#*****************************************************************************#
+# CP2102 UART bridge (common for RPLidar C1M1 R2 - 10C4:EA60)
+#*****************************************************************************#
+SUBSYSTEM=="tty", ATTRS{idVendor}=="10c4", ATTRS{idProduct}=="ea60", \
+    SYMLINK+="rplidar", MODE="0666", GROUP="dialout", \
+    TAG+="uaccess", \
+    RUN+="/bin/sh -c 'chown $$(id -un):dialout /dev/rplidar 2>/dev/null || true'"
+
+#*****************************************************************************#
+# CH340 UART bridge (alternative bridge for some RPLidar clones)
+#*****************************************************************************#
+SUBSYSTEM=="tty", ATTRS{idVendor}=="1a86", ATTRS{idProduct}=="7523", \
+    SYMLINK+="rplidar", MODE="0666", GROUP="dialout", \
+    TAG+="uaccess", \
+    RUN+="/bin/sh -c 'chown $$(id -un):dialout /dev/rplidar 2>/dev/null || true'"
+
+#*****************************************************************************#
+# CP2102 variants (multiple PID for different firmware versions)
+#*****************************************************************************#
+SUBSYSTEM=="tty", ATTRS{idVendor}=="10c4", ATTRS{idProduct}=="ea71", \
+    SYMLINK+="rplidar", MODE="0666", GROUP="dialout", \
+    TAG+="uaccess", \
+    RUN+="/bin/sh -c 'chown $$(id -un):dialout /dev/rplidar 2>/dev/null || true'"
+
+SUBSYSTEM=="tty", ATTRS{idVendor}=="10c4", ATTRS{idProduct}=="eb28", \
+    SYMLINK+="rplidar", MODE="0666", GROUP="dialout", \
+    TAG+="uaccess", \
+    RUN+="/bin/sh -c 'chown $$(id -un):dialout /dev/rplidar 2>/dev/null || true'"
+
+#*****************************************************************************#
+# Keep these commented for reference if you find other device IDs
+# These are common RPLidar bridge chips - uncomment only if your device matches
+#
+#-------------------------------------------------------#
+# CH341 (another common bridge)
+# SUBSYSTEM=="tty", ATTRS{idVendor}=="1a86", ATTRS{idProduct}=="7523", \
+#     SYMLINK+="rplidar", MODE="0666", GROUP="dialout", \
+#     RUN+="/bin/sh -c 'chown $$(id -un):dialout /dev/rplidar 2>/dev/null || true'"
+#
+# TLLUSB310 (FTDI variant)
+# SUBSYSTEM=="tty", ATTRS{idVendor}=="0403", ATTRS{idProduct}=="6001", \
+#     SYMLINK+="rplidar", MODE="0666", GROUP="dialout", \
+#     RUN+="/bin/sh -c 'chown $$(id -un):dialout /dev/rplidar 2>/dev/null || true'"
+#-------------------------------------------------------#
+#*****************************************************************************#

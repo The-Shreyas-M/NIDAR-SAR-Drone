@@ -2,12 +2,21 @@
 <package format="3">
   <name>nidar_lidar</name>
   <version>0.1.0</version>
-  <description>RPLidar C1 driver wrapper for NIDAR</description>
+  <description>RPLidar C1M1 R2 wrapper node for NIDAR SAR drone</description>
   <maintainer email="user@example.com">user</maintainer>
   <license>Apache-2.0</license>
   <buildtool_depend>ament_python</buildtool_depend>
   <depend>rclpy</depend>
   <depend>sensor_msgs</depend>
-  <exec_depend>rplidar_ros</exec_depend>
-  <export><build_type>ament_python</build_type></export>
+  <depend>geometry_msgs</depend>
+  <depend>std_msgs</depend>
+  <depend>diagnostic_msgs</depend>
+  <exec_depend>diagnostic_updater</exec_depend>
+  <test_depend>ament_copyright</test_depend>
+  <test_depend>ament_flake8</test_depend>
+  <test_depend>ament_pep257</test_depend>
+  <test_depend>python3-pytest</test_depend>
+  <export>
+    <build_type>ament_python</build_type>
+  </export>
 </package>
