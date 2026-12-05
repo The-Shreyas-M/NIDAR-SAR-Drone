@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "skills": {
+    "gitcp": {
+      "source": "The-Shreyas-M/Shreyas-AI-Skills",
+      "sourceType": "github",
+      "skillPath": "skills/gitcp/SKILL.md",
+      "computedHash": "71b187fab73a963be3e9f11a7f07fc8a1e634376b5cc52eea729f9f1537827da"
+    }
+  }
+}

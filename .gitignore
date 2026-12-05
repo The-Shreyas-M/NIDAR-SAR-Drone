@@ -15,3 +15,9 @@ bags/**/metadata.yaml
 __pycache__/
 *.pyc
 .venv/
+
+# Local skill installs + gitcp state
+.agents/
+.claude/
+.gitcp.md
+.oc/

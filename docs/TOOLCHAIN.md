@@ -1,0 +1,12 @@
+# Toolchain — NIDAR-SAR-Drone
+
+Every tool, SDK, global package, driver, CLI, MCP server or skill this project needs.
+Add a row the moment something new is installed or first used. Replaced tools stay, marked "replaced by <new>".
+
+| Tool | Version | Install command | Why this project needs it | Added |
+|---|---|---|---|---|
+| gitcp skill | latest | `npx skills add https://github.com/The-Shreyas-M/Shreyas-AI-Skills --skill gitcp` | commit/push to GitHub with correct account | 2026-12-05 |
+| opencode/beam-free | opencode v2.4.4 | default model via `opencode run` | free-tier code generation, project writer | 2026-12-05 |
+| gh CLI | (system) | GitHub auth already present | GitHub API access, PR review, branch ops | 2026-12-05 |
+| ROS 2 Lyrical | installed on Pi | apt/dpkg from ROS official repo | robot middleware on Pi 5 | 2026-11-04 |
+| sllidar_ros2 | (driver installed via script) | `ros/install_lidar_driver.sh` | RPLidar C1M1 R2 driver | 2026-11-04 |

@@ -1,59 +1,39 @@
-# NIDAR-SAR-Drone — TODO
+# TODO — NIDAR-SAR-Drone
 
-## Done
-- [x] Pi Wi-Fi: AP (NIDAR-AP) + setup portal (http://192.168.50.1/) + boot fallback + runtime watcher + dispatcher
-- [x] Pi scripts mirrored in repo `pi/` with INSTALL.md
-- [x] ROS 2 workspace skeleton (9 packages) built on Pi
-- [x] Custom messages (PersonDetection, PersonDetectionArray, MissionCommand, LaunchpadPose)
-- [x] Onboard launch (MAVROS apm, RPLidar C1, IMX500, EKF, SLAM, ArUco, mission mgr)
-- [x] ROS 2 bags recorded (detections + 2-min video) and pushed sample to repo
-- [x] GitHub repo created (public): https://github.com/The-Shreyas-M/NIDAR-SAR-Drone
-- [x] RPLidar C1M1 R2 driver infrastructure:
-  - sllidar_ros2 install script (`ros/install_lidar_driver.sh`)
-  - nidar_lidar wrapper node with health monitoring (`ros/src/nidar_lidar/nidar_lidar/lidar_node.py`)
-  - udev rules for persistent `/dev/rplidar` symlink (`pi/udev/99-rplidar.rules`)
-  - Updated INSTALL.md with lidar installation and troubleshooting
-  - Updated onboard.launch.py for lidar_node integration with parameters
+Rules: top to bottom. Every task cites an R-id and has a check. Tick with one line of evidence.
+Every task carries a tag: `[oc]` = a free model via `opencode run` writes it (the default), `[me]` = orchestrator, `[tool]` = orchestrator with its own tool (browser, image viewing). See `docs/WORKFLOW.md` → Routing.
+Only the current and next sprint are detailed; the rest are milestones.
 
-## Phase 2 — Drivers (needs hardware)
-- [ ] Install sllidar_ros2 driver on Pi: `bash ~/nidar_ws/ros/install_lidar_driver.sh`
-- [ ] Plug RPLidar C1M1 R2 into Pi USB, verify `/dev/rplidar` exists
-- [ ] Run test: `ros2 run nidar_lidar lidar_node` → verify `/scan` topic
-- [ ] Wire Pixhawk TELEM2 → Pi UART (/dev/ttyAMA0, 921600), verify /mavros/state
-- [ ] Verify EKF fuses IMU + odometry → /odom, /tf
+## Sprint 1 — Project adoption & port plan  ← current
 
-## Phase 3 — Perception
-- [ ] Implement aruco_detector (launchpad pose → /aruco/launchpad_pose)
-- [ ] Implement person_fusion (IMX500 boxes + LiDAR distance → PersonDetectionArray)
-- [ ] Test detection accuracy in maze
+- [x] T1 [me] (R3, R4) Adopt project: scaffold sprint workflow files, create `.claude/` hooks, configure gitcp — check: `ls docs/WORKFLOW.md .claude/hooks/agent-gate.sh .gitcp.md`
+- [ ] T2 [oc] (R2) Create migration plan document `docs/MIGRATION-PLAN.md` detailing exact file mapping from `NIDAR-SAR-Drone` to `NidarFlightLunatics/develop-shreyas`, validation steps, and commit trailer conventions — check: `python3 -m py_compile scripts/check_repository.py 2>/dev/null || test -f docs/MIGRATION-PLAN.md`
+- [ ] T3 [me] (R2, R3) Create git baseline commit with untracked adoption files + push `old-code` branch to origin — check: `git rev-parse HEAD && git ls-remote origin old-code`
 
-## Phase 4 — SLAM
-- [ ] Run slam_toolbox in maze, tune resolution/max_laser_range
-- [ ] Verify /map quality, loop closure
-- [ ] Save map for reuse
+**Done when:**
+- `docs/MIGRATION-PLAN.md` exists and details all 9 LiDAR files, diff points, and validation steps
+- Baseline commit created and `old-code` branch pushed to origin as frozen snapshot of master
 
-## Phase 5 — Navigation & landing
-- [ ] ArUco-guided takeoff from launchpad
-- [ ] Person approach (position drone in front of person)
-- [ ] Auto-land on ArUco marker
-- [ ] Mission state machine (operator triggers takeoff, auto-land on complete/low battery)
-- [ ] Implement offboard_control (velocity setpoints to MAVROS)
+## Sprint 2 — Port LiDAR driver & test tools to team `develop-shreyas`
 
-## Phase 6 — GCS
-- [ ] Set up WSL + ROS 2 Lyrical on GCS laptop (needs admin)
-- [ ] Map receiver + visualization (RViz2 or web)
-- [ ] Shortest path planner (entry/exit → each person on occupancy grid)
-- [ ] Display people on map with distances
-- [ ] Mission command UI (takeoff trigger, abort, etc.)
+- [ ] T1 [oc] (R2) Copy `ros/src/nidar_lidar/` files (node, init, package.xml, setup.py, setup.cfg, README.md) to team repo `ros2_ws/src/nidar_lidar/`, merging dependencies — check: `test -f <scratch>/ros2_ws/src/nidar_lidar/nidar_lidar/lidar_node.py`
+- [ ] T2 [oc] (R2) Add `test_lidar.launch.py` to team `ros2_ws/src/nidar_bringup/launch/` and update `onboard.launch.py` to use `nidar_lidar/lidar_node` with parameters — check: `python3 -c "import ast; ast.parse(open('<scratch>/ros2_ws/src/nidar_bringup/launch/onboard.launch.py').read())"`
+- [ ] T3 [oc] (R2) Add `ros/install_lidar_driver.sh`, `ros/test_lidar.sh`, `pi/udev/99-rplidar.rules` to team repo under `infrastructure/lidar/` with documentation — check: `test -f <scratch>/infrastructure/lidar/install_lidar_driver.sh`
+- [ ] T4 [me] (R2) Run team repository validation (`python3 scripts/check_repository.py` + gitleaks scan) on team workspace — check: python script prints `0 errors` and gitleaks reports 0 leaks
+- [ ] T5 [me] (R2) Commit ported work to team branch `develop-shreyas` using `Source-commit:` trailers (crediting local commits `d3f5f6f` and `8155a24`) and push via gitcp — check: `gh api repos/Maitreya-Bhatkhande/NidarFlightLunatics/commits?sha=develop-shreyas` shows new commits
 
-## Phase 7 — Comms hardening
-- [ ] DDS discovery over Wi-Fi (Pi as AP)
-- [ ] QoS profiles for map/telemetry (reliable vs best-effort)
-- [ ] Bandwidth caps (map at 1-2 Hz, not full rate)
-- [ ] Reconnect handling
+**Done when:**
+- Team `develop-shreyas` branch contains the 9 ported LiDAR files and integrated onboard launch
+- `scripts/check_repository.py` and gitleaks pass on the team workspace
+- Branch pushed to team repository
 
-## Open questions
-- [ ] ArUco marker size (cm) and ID for launchpad
-- [ ] Pixhawk firmware: ArduPilot (confirmed) — which frame type?
-- [ ] GCS: web app (rosbridge) or desktop (RViz2)?
-- [ ] SLAM: 2D slam_toolbox (confirmed) — async or sync mode?
+## Later milestones (not planned yet)
+
+- v0.3 — Hardware bench check: LiDAR + UART + EKF/SLAM live on Pi (R1, R5–R7)
+- v0.4 — Camera + person fusion bench check (R8, R9)
+- v0.5 — Autonomous mission loop in field (R10)
+- v1.0 — GCS demo + competition dry run (R11)
+
+## Parking lot (ideas with no R-id — not built unless the owner adds them to SPEC)
+
+- (none)
