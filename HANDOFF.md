@@ -2,7 +2,7 @@
 
 Keep under 60 lines. Replace old content; git keeps the history.
 
-/goal Sprint 3 complete — ros2_gz_robots simulation package created, docs/SIMULATION.md written, README updated. Sprint 4: hardware bench check (LiDAR + UART + EKF/SLAM live, R1, R5-R7).
+/goal Sprint 3 complete — ros2_gz_robots simulation package created, docs/SIMULATION.md written, README updated, pushed to team repo develop-shreyas (commit abbbc85). Sprint 4: hardware bench check (LiDAR + UART + EKF/SLAM live, R1, R5-R7).
 
 **Open a new session for every sprint, on Sonnet or Opus (not the top model).** A long session re-reads itself every turn and is the biggest cost.
 
@@ -12,7 +12,7 @@ If `/goal` is not available: type `/sprint` (this repo's own skill — works in 
 
 - Sprint 2 complete ✅ · Sprint 3 (simulation) complete ✅ · Sprint 4: Hardware bench check (R1, R5-R7)
 - Sprint 2 evidence: T1–T5 all complete; 9 LiDAR files ported to team `develop-shreyas`; validation + gitleaks pass; commit 0461ab9 pushed
-- Sprint 3 evidence: T1–T4 complete; `ros2_gz_robots` package created with Gazebo 11 SDF model, launch files, and bridge config
+- Sprint 3 evidence: T1–T5 complete; `ros2_gz_robots` package with Gazebo 11 model, launch files, bridge config; pushed to team repo develop-shreyas as commit abbbc85
 
 ## Next step
 

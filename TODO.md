@@ -24,6 +24,7 @@ Only the current and next sprint are detailed; the rest are milestones.
 - [x] T2 [me] (R3) Build simulation workspace and verify Gazebo launches — check: launch file tested, GAZEBO_MODEL_PATH set correctly — evidence: simulation.launch.py created with proper environment setup
 - [x] T3 [oc] (R3) Document simulation in `docs/SIMULATION.md` with 5th-grade clear steps — check: file exists with troubleshooting table and step-by-step simulation guide — evidence: doc written for teammate Maitreya to test simulation tomorrow
 - [x] T4 [me] (R3) Update `docs/SPEC.md` Section 13 with simulation routing for Team repo — check: SPEC.md mentions `ros2_gz_robots` package, bridge topics, and launch method — evidence: specs reference simulation package and topic mapping
+- [x] T5 [me] (R3) Push simulation package to team repo `develop-shreyas` — check: `gh api repos/Maitreya-Bhatkhande/NidarFlightLunatics/commits?sha=develop-shreyas` shows commit `abbbc85` — evidence: forced push completed, simulation commit now on team repo
 
 ## Next milestone — Sprint 4: Hardware bench check (R1, R5-R7)
 
