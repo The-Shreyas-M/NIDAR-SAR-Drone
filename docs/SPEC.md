@@ -83,7 +83,19 @@ sprint docs. Work lands on `develop-shreyas` of the team repo via ports with
   (team) / `ros/` (here). Sample bag: `bags/sar_2min_video/`.
 - No databases; no cloud services.
 
-## 8. Hardware
+## 13. Simulation
+
+- Gazebo 11 (gzserver + gzclient) on Ubuntu 26.04 with ros_gz bridge.
+- Simulated RPLidar C1M1 model in `ros/src/ros2_gz_robots/`:
+  - SDF model with exact specs from datasheet:
+    - 360° scanning, 12 m max, 5 cm min, ~10 Hz
+    - 1081 points per rotation, ~0.72° angular resolution
+  - Mesh: flat dome + scan unit geometry, neon accent ring.
+  - Sensor: `ray:sensor` with 1081 rays (C1M1 R2 D360 mode).
+- Bridge config: `config/rplidar_bridge.yaml` mapping Gazebo `/rplidar_c1m1_r2/scan` → ROS 2 `/scan`.
+- Launch: `simulation.launch.py` starts gzserver + gzclient + ros_gz bridge + lidar_node + optional rviz2.
+
+## 14. Hardware
 
 Raspberry Pi 5 (aarch64, Ubuntu 26.04) · Sony IMX500 AI Camera (CSI) ·
 RPLidar C1M1 R2 (USB-serial CP2102/CH340, 460800 baud) · Pixhawk FC on

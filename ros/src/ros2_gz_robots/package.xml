@@ -1,0 +1,30 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>ros2_gz_robots</name>
+  <version>1.0.0</version>
+  <description>Simulated RPLidar C1M1 R2 for NIDAR drone — runs on any machine with Ubuntu 26.04 + ROS 2 Lyrical, simulates LiDAR in Gazebo, matches exact datasheet specs</description>
+
+  <maintainer email="shreyas@example.com">Shreyas Mhatre</maintainer>
+  <license>MIT</license>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <buildtool_depend>ament_cmake_python</buildtool_depend>
+
+  <depend>rclcpp</depend>
+  <depend>rclpy</depend>
+  <depend>std_msgs</depend>
+  <depend>sensor_msgs</depend>
+  <depend>nav_msgs</depend>
+  <depend>geometry_msgs</depend>
+
+  <depend>ros_gz</depend>
+  <depend>ros_gz_bridge</depend>
+
+  <test_depend>ament_lint_auto</test_depend>
+  <test_depend>ament_lint_common</test_depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

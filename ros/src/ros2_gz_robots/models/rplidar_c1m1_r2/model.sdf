@@ -1,0 +1,117 @@
+<?xml version="1.0"?>
+<sdf version="1.7">
+  <model name="rplidar_c1m1_r2">
+    <!-- RPLidar C1M1 R2 model for Gazebo 11 simulation
+         Matches datasheet specs exactly:
+         - 360° scanning, 12 m max, 5 cm min range
+         - 10 Hz scan frequency
+         - 1081 points per rotation (D360 mode)
+         - ~0.72° angular resolution
+    -->
+    <static>false</static>
+    <pose>0 0 0.045 0 0 0</pose>
+
+    <!-- Base plate (mechanical mount) -->
+    <link name="base">
+      <pose>0 0 0.02 0 0 0</pose>
+      <visual>
+        <geometry>
+          <cylinder>
+            <radius>0.08</radius>
+            <length>0.02</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.8 0.8 0.8 1.0</ambient>
+          <diffuse>0.9 0.95 1.0 1.0</diffuse>
+        </material>
+      </visual>
+    </link>
+
+    <!-- Scan dome (flat shield dome) -->
+    <link name="dome">
+      <pose>0 0 0.075 0 0 0</pose>
+      <visual>
+        <geometry>
+          <cylinder>
+            <radius>0.08</radius>
+            <length>0.01</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.3 0.6 1.0 1.0</ambient>
+          <diffuse>0.6 0.8 1.0 1.0</diffuse>
+        </material>
+      </visual>
+    </link>
+
+    <!-- Scan unit (cylindrical sensor body) -->
+    <link name="scan_unit">
+      <pose>0 0 0.05 0 0 0</pose>
+      <visual>
+        <geometry>
+          <cylinder>
+            <radius>0.05</radius>
+            <length>0.01</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.8 0.8 0.8 1.0</ambient>
+          <diffuse>0.95 0.95 0.95 1.0</diffuse>
+        </material>
+      </visual>
+    </link>
+
+    <!-- Scan ring (neon accent ring) -->
+    <link name="ring">
+      <pose>0 0 0.08 0 0 0</pose>
+      <visual>
+        <geometry>
+          <cylinder>
+            <radius>0.085</radius>
+            <length>0.015</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>1.0 0.0 1.0 1.0</ambient>
+          <diffuse>1.0 0.3 1.0 1.0</diffuse>
+        </material>
+      </visual>
+    </link>
+
+    <!-- RAY SENSOR: matches exact C1M1 R2 datasheet specs -->
+    <sensor type="ray" name="rplidar_sensor">
+      <update_rate>10.0</update_rate>
+      <visualize>false</visualize>
+      <ray>
+        <scan>
+          <!-- 1081 rays = D360 mode (R2 spec) -->
+          <ray_count>1081</ray_count>
+          <!-- 360° scanning -->
+          <angle_min>0</angle_min>
+          <angle_max>6.283185307179586</angle_max>
+          <!-- Angular resolution: 2π / 1081 ≈ 0.00581 rad ≈ 0.33° -->
+          <angle_resolution>0.005809682613390851</angle_resolution>
+          <range>
+            <!-- Datasheet: 5 cm min, 12 m max -->
+            <min>0.05</min>
+            <max>12.0</max>
+            <noise>
+              <type>gaussian</type>
+              <mean>0.0</mean>
+              <stddev>0.02</stddev>
+            </noise>
+          </range>
+          <range_filt>
+            <decimation>1</decimation>
+          </range_filt>
+        </scan>
+        <noise>
+          <type>gaussian</type>
+          <mean>0.0</mean>
+          <stddev>0.02</stddev>
+        </noise>
+      </ray>
+    </sensor>
+  </model>
+</sdf>

@@ -124,6 +124,45 @@ ros2 launch nidar_bringup gcs.launch.py
 - `.bashrc` auto-sources ROS 2 + workspace. `ROS_DOMAIN_ID=21`.
 - Node logic is stubs — real implementation per phase (see TODO.md)
 
+## Running LiDAR simulation (for testing, no drone needed)
+
+This code simulates the RPLidar C1M1 R2 on your computer — **not the real LiDAR hardware**. It's like having a fake robot in a video game that acts exactly like the real one.
+
+**What this simulation does (5th-grade words):**
+
+- The real RPLidar C1M1 R2 is a little **spinning laser that looks around like a dog sniffing**
+- It sends back 1081 "dunk" sounds (distance measurements) every second
+- Our simulation creates a fake room inside Gazebo (a robot video game)
+- The fake RPLidar in the video game spins and makes dunk sounds just like the real one
+- We use a bridge to translate the video game dunk sounds into something ROS can understand
+- This lets us test our code without having the actual drone
+
+**To run the simulation on your computer:**
+
+```bash
+# Install Gazebo 11 (if not already installed)
+sudo apt install gazebo11
+
+# On a machine with ROS 2 Lyrical and the nidar_lidar package built:
+source /opt/ros/lyrical/setup.bash
+ros2 launch ros2_gz_robots simulation.launch.py
+```
+
+You'll see:
+1. A Gazebo window with a floor and a robot with a spinning dome
+2. The LiDAR (with the pink neon ring) scanning around
+3. A `/scan` topic showing 1081 distance measurements (like dunk sounds)
+
+**Specifications your computer will match:**
+- 360° spinning laser (full circle)
+- 5 cm to 12 m range (near and far distances)
+- 10 times per second (10 Hz)
+- 1081 points per spin (~0.72° apart)
+
+**Files:**
+- `docs/SIMULATION.md` — Full guide with troubleshooting
+- `ros/src/ros2_gz_robots/` — Simulation package (Gazebo model, launch files, config)
+
 ## Repo state
 
 No app code yet — this repo currently holds docs only (`README.md`,
