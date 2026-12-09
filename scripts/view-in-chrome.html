@@ -45,14 +45,13 @@
             background: #000;
             border: 2px solid #00ff88;
             border-radius: 8px;
-            overflow: hidden;
+            position: relative;
         }
-        #fpv-canvas {
-            width: 100%;
-            height: 100%;
+        #fpv-canvas canvas {
+            width: 100% !important;
+            height: 100% !important;
             display: block;
         }
-
         #lidar-map {
             width: 100%;
             height: 200px;
@@ -67,9 +66,16 @@
             height: 100%;
             display: block;
         }
+        #map-canvas svg {
+            width: 100% !important;
+            height: 100% !important;
+        }
         .grid-line { stroke: #333; stroke-width: 1; }
         .ray-line { stroke: #00ff88; stroke-width: 1; }
         .obstacle { fill: #8b4513; }
+        .wall { fill: #4682b4; }
+        .pillar { fill: #9370db; }
+        .box { fill: #daa520; }
         .drone-marker { fill: #ff6b6b; }
 
         /* Right main view */
@@ -77,14 +83,13 @@
             flex: 1;
             display: flex;
             flex-direction: column;
-            min-height: 300px;
             overflow: hidden;
         }
         #scene-container {
             flex: 1;
             display: flex;
             width: 100%;
-            min-height: 300px;
+            height: 100%;
         }
         #scene {
             flex: 1;
@@ -93,6 +98,11 @@
             position: relative;
             background: #1a2a3a;
             overflow: hidden;
+        }
+        #scene canvas {
+            width: 100% !important;
+            height: 100% !important;
+            display: block;
         }
 
         /* Controls */
@@ -119,6 +129,14 @@
         #models-info {
             display: none;
         }
+        /* DEBUG - for development */
+        #models-info.debug {
+            display: block;
+            background: rgba(0,0,0,0.5);
+            padding: 10px;
+            color: #fff;
+            font-size: 12px;
+        }
         .model-card {
             display: flex;
             gap: 15px;
@@ -142,7 +160,7 @@
 <body>
     <div id="header">
         <div id="title">🎮 NIDAR SAR Gazebo Simulation - Flight Controls</div>
-        <div id="status">✅ Yaw: 0° | Pitch: 0° | Roll: 0° | Alt: 1.5m | X: 0 | Z: 0</div>
+        <div id="status">✅ Yaw: 0° | Pitch: 0° | Roll: 0° | Alt: 2.0m | X: 0 | Z: 0 | Coll: No</div>
     </div>
 
     <div id="main-container">
@@ -200,40 +218,43 @@
             const fpvCanvas = document.getElementById('fpv-canvas');
             const mapSvg = document.getElementById('map-canvas');
 
-            // Three.js 3D Scene
+            // ========================================
+            // MAIN 3D SCENE (Right view)
+            // ========================================
             const scene = new THREE.Scene();
             scene.background = new THREE.Color(0x1a2a3a);
 
-            const aspect = Math.max(0.1, (window.innerWidth - 350 - 20) / 4 / (window.innerHeight - 160));
+            const viewWidth = window.innerWidth - 350;
+            const viewHeight = window.innerHeight - 160;
+            const aspect = Math.max(0.1, viewWidth / viewHeight);
+
             const camera = new THREE.PerspectiveCamera(60, aspect, 0.1, 100);
             camera.position.set(0, 5, 10);
             camera.lookAt(0, 1, 0);
             camera.up.set(0, 1, 0);
 
-            const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+            const renderer = new THREE.WebGLRenderer({ antialias: true });
+            renderer.setClearColor(0x1a2a3a, 1);
             renderer.setPixelRatio(window.devicePixelRatio);
 
-            // Append canvas first
-            if(sceneElement) {
-                sceneElement.appendChild(renderer.domElement);
-            } else if(sceneContainer) {
-                sceneContainer.appendChild(renderer.domElement);
-            }
-
-            // Now set size after canvas is in DOM
-            const containerWidth = sceneElement ? sceneElement.clientWidth : sceneContainer.clientWidth;
-            const containerHeight = sceneElement ? sceneElement.clientHeight : sceneContainer.clientHeight;
-
-            // Force container to have proper dimensions
-            sceneElement.style.width = '100%';
-            sceneElement.style.height = '100%';
             sceneContainer.style.width = '100%';
             sceneContainer.style.height = '100%';
+            sceneElement.style.width = '100%';
+            sceneElement.style.height = '100%';
 
-            renderer.setSize(Math.max(1, containerWidth), Math.max(1, containerHeight));
-            renderer.domElement.style.display = 'block';
-            renderer.domElement.style.width = '100%';
-            renderer.domElement.style.height = '100%';
+            sceneElement.appendChild(renderer.domElement);
+
+            const updateSize = () => {
+                const rect = sceneElement.getBoundingClientRect();
+                const w = Math.max(1, rect.width);
+                const h = Math.max(1, rect.height);
+                renderer.setSize(w, h);
+                const aspect = Math.max(0.1, w / h);
+                camera.aspect = aspect;
+                camera.updateProjectionMatrix();
+            };
+
+            setTimeout(updateSize, 50);
 
             // Lighting
             scene.add(new THREE.AmbientLight(0xffffff, 0.4));
@@ -251,7 +272,9 @@
             ground.rotation.x = -Math.PI / 2;
             scene.add(ground);
 
+            // ========================================
             // OBSTACLES - the maze environment
+            // ========================================
             const boxMat = new THREE.MeshBasicMaterial({ color: 0xdaa520 });
             const boxGeo = new THREE.BoxGeometry(4, 3, 4);
 
@@ -285,7 +308,9 @@
             pillar2.position.set(8, 1.25, 8);
             scene.add(pillar2);
 
+            // ========================================
             // DRONE - NIDAR SAR Drone with LIDAR
+            // ========================================
             const droneGroup = new THREE.Group();
             scene.add(droneGroup);
 
@@ -304,41 +329,25 @@
             base.position.y = 0.3;
             droneGroup.add(base);
 
-            // LiDAR base cylinder
-            const lidarBase = new THREE.Mesh(
-                new THREE.CylinderGeometry(0.12, 0.12, 0.08, 16),
-                new THREE.MeshBasicMaterial({ color: 0x00ff88 })
-            );
-            lidarBase.position.y = 0.45;
-            droneGroup.add(lidarBase);
+            // LIDAR rays - 100 rays for performance
+            const numRays = 100;
+            const rays = [];
+            for(let i = 0; i < numRays; i++) {
+                const geo = new THREE.BufferGeometry();
+                geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(6), 3));
+                const mat = new THREE.LineBasicMaterial({ color: 0x00ff88, transparent: true, opacity: 0.7 });
+                const line = new THREE.LineSegments(geo, mat);
+                scene.add(line);
+                rays.push(line);
+            }
 
-            // LiDAR lid (top cover)
+            // LIDAR animation (spinning lid)
             const lidarLid = new THREE.Mesh(
                 new THREE.CylinderGeometry(0.18, 0.18, 0.02, 16),
                 new THREE.MeshBasicMaterial({ color: 0x2c3e50 })
             );
             lidarLid.position.y = 0.52;
             droneGroup.add(lidarLid);
-
-            // Add altitude marker for drone
-            const altMarker = new THREE.Mesh(
-                new THREE.SphereGeometry(0.05, 8, 8),
-                new THREE.MeshBasicMaterial({ color: 0xffff00 })
-            );
-            altMarker.visible = false;
-            droneGroup.add(altMarker);
-
-            // LIDAR RAYS - Use 100 for performance
-            const numRays = 100;
-            const rays = [];
-            for(let i = 0; i < numRays; i++) {
-                const geo = new THREE.BufferGeometry();
-                geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(6), 3));
-                const mat = new THREE.LineBasicMaterial({ color: 0x00ff88, transparent: true, opacity: 0.4 });
-                const line = new THREE.LineSegments(geo, mat);
-                scene.add(line);
-                rays.push(line);
-            }
 
             // DRONE STATE
             const droneState = {
@@ -350,8 +359,26 @@
                 roll: 0
             };
 
-            // Time tracking for auto-pilot demo
-            let lastTime = Date.now();
+            // Wall collision detection
+            function checkCollision(newX, newZ) {
+                // Bounds for each obstacle
+                const obstacles = [
+                    { x: -8, z: -4, halfX: 2, halfZ: 2 },      // obs1
+                    { x: 6, z: -6, halfX: 2, halfZ: 2 },       // obs2
+                    { x: -4, z: 8, halfX: 1, halfZ: 1 },       // obs3
+                    { x: 10, z: 4, halfX: 1, halfZ: 1 },       // obs4
+                    { x: -15, z: 0, halfX: 0.5, halfZ: 10 },   // wall
+                    { x: -2, z: -10, halfX: 1.5, halfZ: 1.5 }, // pillar1
+                    { x: 8, z: 8, halfX: 1.5, halfZ: 1.5 }     // pillar2
+                ];
+
+                for(const obs of obstacles) {
+                    if(Math.abs(newX - obs.x) < obs.halfX && Math.abs(newZ - obs.z) < obs.halfZ) {
+                        return true;
+                    }
+                }
+                return false;
+            }
 
             function updateDrone() {
                 droneGroup.position.set(droneState.x, droneState.altitude, droneState.z);
@@ -360,6 +387,7 @@
                     THREE.MathUtils.degToRad(droneState.yaw),
                     0
                 );
+                lidarLid.rotation.y += 0.02;
             }
 
             function updateRays() {
@@ -371,13 +399,10 @@
                     for(let d = maxDistance; d >= 0.5; d -= 0.1) {
                         const x = droneState.x + Math.cos(angle) * d;
                         const z = droneState.z + Math.sin(angle) * d;
-                        if(
-                            Math.abs(x + 8) < 2 && Math.abs(z + 4) < 2 && d < 10 ||
-                            Math.abs(x - 6) < 2 && Math.abs(z + 6) < 2 && d < 8 ||
-                            Math.abs(x + 4) < 1 && Math.abs(z - 8) < 1 && d < 6 ||
-                            Math.abs(x - 10) < 1 && Math.abs(z - 4) < 1 && d < 5 ||
-                            Math.abs(z) < 0.5 && Math.abs(x + 15) < 0.5 && d < 15
-                        ) { distance = d; break; }
+                        if(checkCollision(x, z)) {
+                            distance = d;
+                            break;
+                        }
                     }
 
                     const pos = rays[i].geometry.attributes.position.array;
@@ -392,12 +417,16 @@
                 update2DMap();
             }
 
+            // ========================================
             // 2D LIDAR MAP - using SVG
-            function drawGrid() {
-                // Clear
-                mapSvg.innerHTML = '';
+            // ========================================
+            let mapInitialized = false;
+            const rayLines = [];
 
-                // Grid lines (every 5m)
+            function init2DMap() {
+                if (mapInitialized) return;
+
+                // Draw grid
                 for(let x = 0; x <= 40; x += 5) {
                     const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
                     line.setAttribute('x1', x);
@@ -416,145 +445,158 @@
                     line.setAttribute('class', 'grid-line');
                     mapSvg.appendChild(line);
                 }
+
+                // Draw obstacles as static elements
+                function addRect(x, y, w, h, className) {
+                    const el = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+                    el.setAttribute('x', x);
+                    el.setAttribute('y', y);
+                    el.setAttribute('width', w);
+                    el.setAttribute('height', h);
+                    el.setAttribute('class', className);
+                    mapSvg.appendChild(el);
+                }
+
+                function addCircle(cx, cy, r, className) {
+                    const el = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                    el.setAttribute('cx', cx);
+                    el.setAttribute('cy', cy);
+                    el.setAttribute('r', r);
+                    el.setAttribute('class', className);
+                    mapSvg.appendChild(el);
+                }
+
+                // Map: 40m X axis, 30m Z axis
+                // SVG Y increases downward, so we flip Z: SVG_Y = 15 - Z_world/2
+                // Grid center: (20, 15)
+
+                // Obstacle 1: at (-8, -4) -> X=32, Z=14
+                addRect(28, 12.5, 8, 6, 'box');
+                // Obstacle 2: at (6, -6) -> X=6, Z=18
+                addRect(4, 17, 8, 6, 'box');
+                // Obstacle 3: at (-4, 8) -> X=36, Z=11
+                addRect(34, 9.5, 4, 3, 'box');
+                // Obstacle 4: at (10, 4) -> X=6, Z=13
+                addRect(8, 11.5, 4, 3, 'box');
+                // Wall: at (-15, 0) -> X=25, Z=0-30
+                addRect(24.5, 0, 2, 30, 'wall');
+                // Pillar 1: at (-2, -10) -> X=38, Z=15
+                addCircle(38.5, 15, 1.5, 'pillar');
+                // Pillar 2: at (8, 8) -> X=8, Z=11
+                addCircle(8.5, 11, 1.5, 'pillar');
+
+                // Create ray lines (cached)
+                for(let i = 0; i < numRays; i++) {
+                    const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                    line.setAttribute('x1', 20);
+                    line.setAttribute('y1', 15);
+                    line.setAttribute('class', 'ray-line');
+                    mapSvg.appendChild(line);
+                    rayLines.push(line);
+                }
+
+                // Create drone marker (cached)
+                this.droneMarker = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                this.droneMarker.setAttribute('r', 0.5);
+                this.droneMarker.setAttribute('class', 'drone-marker');
+                mapSvg.appendChild(this.droneMarker);
+
+                mapInitialized = true;
+            }
+
+            function getRayDistance(angle) {
+                let distance = 12;
+                for(let d = 12; d >= 0.5; d -= 0.1) {
+                    const x = droneState.x + Math.cos(angle) * d;
+                    const z = droneState.z + Math.sin(angle) * d;
+                    if(checkCollision(x, z)) {
+                        distance = d;
+                        break;
+                    }
+                }
+                return distance;
             }
 
             function update2DMap() {
-                // Draw obstacles (flipped coordinates: X to horizontal, Z to vertical)
-                // Grid: 0-40m X axis, 0-30m Z axis
-                // SVG Y increases downward, so we flip Z
+                // Update drone marker position
+                const marker = mapSvg.querySelector('.drone-marker') ||
+                    mapSvg.querySelector('#drone-marker');
+                if (marker) {
+                    marker.setAttribute('cx', 20 - droneState.x);
+                    marker.setAttribute('cy', 15 + droneState.z);
+                }
 
-                // Obstacle 1: at (-8, -4) -> X=32, Z=14
-                const obs1 = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
-                obs1.setAttribute('x', 28);
-                obs1.setAttribute('y', 12.5);
-                obs1.setAttribute('width', 8);
-                obs1.setAttribute('height', 6);
-                obs1.setAttribute('class', 'obstacle');
-                mapSvg.appendChild(obs1);
-
-                // Obstacle 2: at (6, -6) -> X=6, Z=18
-                const obs2 = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
-                obs2.setAttribute('x', 4);
-                obs2.setAttribute('y', 17);
-                obs2.setAttribute('width', 8);
-                obs2.setAttribute('height', 6);
-                obs2.setAttribute('class', 'obstacle');
-                mapSvg.appendChild(obs2);
-
-                // Obstacle 3: at (-4, 8) -> X=36, Z=11
-                const obs3 = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
-                obs3.setAttribute('x', 34);
-                obs3.setAttribute('y', 9.5);
-                obs3.setAttribute('width', 4);
-                obs3.setAttribute('height', 3);
-                obs3.setAttribute('class', 'obstacle');
-                mapSvg.appendChild(obs3);
-
-                // Obstacle 4: at (10, 4) -> X=6, Z=13
-                const obs4 = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
-                obs4.setAttribute('x', 8);
-                obs4.setAttribute('y', 11.5);
-                obs4.setAttribute('width', 4);
-                obs4.setAttribute('height', 3);
-                obs4.setAttribute('class', 'obstacle');
-                mapSvg.appendChild(obs4);
-
-                // Wall: at (-15, 0) -> X=25, Z=0-30
-                const obs5 = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
-                obs5.setAttribute('x', 24.5);
-                obs5.setAttribute('y', 0);
-                obs5.setAttribute('width', 2);
-                obs5.setAttribute('height', 30);
-                obs5.setAttribute('class', 'obstacle');
-                mapSvg.appendChild(obs5);
-
-                // Pillar 1: at (-2, -10) -> X=38, Z=15
-                const obs6 = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-                obs6.setAttribute('cx', 38.5);
-                obs6.setAttribute('cy', 15);
-                obs6.setAttribute('r', 1.5);
-                obs6.setAttribute('class', 'obstacle');
-                mapSvg.appendChild(obs6);
-
-                // Pillar 2: at (8, 8) -> X=8, Z=11
-                const obs7 = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-                obs7.setAttribute('cx', 8.5);
-                obs7.setAttribute('cy', 11);
-                obs7.setAttribute('r', 1.5);
-                obs7.setAttribute('class', 'obstacle');
-                mapSvg.appendChild(obs7);
-
-                // Drone marker (centered at drone position, flipped Y)
-                const drone = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-                drone.setAttribute('cx', 20 - droneState.x);
-                drone.setAttribute('cy', 15 + droneState.z);
-                drone.setAttribute('r', 0.5);
-                drone.setAttribute('class', 'drone-marker');
-                mapSvg.appendChild(drone);
-
-                // Draw LIDAR rays
+                // Update ray lines
                 for(let i = 0; i < numRays; i++) {
                     const angle = (i / numRays) * Math.PI * 2;
-                    let distance = 12;
-
-                    for(let d = 12; d >= 0.5; d -= 0.1) {
-                        const x = droneState.x + Math.cos(angle) * d;
-                        const z = droneState.z + Math.sin(angle) * d;
-                        if(
-                            Math.abs(x + 8) < 2 && Math.abs(z + 4) < 2 && d < 10 ||
-                            Math.abs(x - 6) < 2 && Math.abs(z + 6) < 2 && d < 8 ||
-                            Math.abs(x + 4) < 1 && Math.abs(z - 8) < 1 && d < 6 ||
-                            Math.abs(x - 10) < 1 && Math.abs(z - 4) < 1 && d < 5 ||
-                            Math.abs(z) < 0.5 && Math.abs(x + 15) < 0.5 && d < 15
-                        ) { distance = d; break; }
-                    }
-
-                    const ray = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-                    ray.setAttribute('x1', 20);
-                    ray.setAttribute('y1', 15);
-                    ray.setAttribute('x2', 20 - x * 0.5);
-                    ray.setAttribute('y2', 15 - z * 0.5);
-                    // Adjust for angle and distance
-                    const endX = 20 + Math.sin(angle) * distance * 0.5;
-                    const endY = 15 - Math.cos(angle) * distance * 0.5;
-                    ray.setAttribute('x2', endX);
-                    ray.setAttribute('y2', endY);
-                    ray.setAttribute('class', 'ray-line');
-                    mapSvg.appendChild(ray);
+                    const distance = getRayDistance(angle);
+                    const rayEndX = droneState.x + Math.cos(angle) * distance;
+                    const rayEndZ = droneState.z + Math.sin(angle) * distance;
+                    rayLines[i].setAttribute('x2', 20 - rayEndX * 0.5);
+                    rayLines[i].setAttribute('y2', 15 - rayEndZ * 0.5);
                 }
             }
 
-            // FPV Camera (camera view from drone perspective)
-            let fpvRenderer = null;
-            let fpvCamera = null;
+            // Initialize 2D map once
+            init2DMap.call({ mapSvg });
 
-            function initFPV() {
-                fpvCamera = new THREE.PerspectiveCamera(70, 4/3, 0.1, 10);
-                fpvRenderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-                fpvRenderer.setSize(4/3 * 150, 150); // Maintain 4:3 aspect
-                fpvRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-                fpvCanvas.appendChild(fpvRenderer.domElement);
-            }
+            // ========================================
+            // FPV CAMERA (Left view - drone's perspective)
+            // ========================================
+            // Create a separate scene for FPV to show what the drone "sees"
+            const fpvScene = new THREE.Scene();
+            fpvScene.background = new THREE.Color(0x000000);
 
-            function updateFPV() {
-                const yawRad = THREE.MathUtils.degToRad(droneState.yaw);
-                // Position FPV camera at drone's camera height looking forward
-                fpvCamera.position.set(
-                    droneState.x,
-                    droneState.altitude + 0.3,
-                    droneState.z
-                );
-                // Look in the direction the drone is facing
-                fpvCamera.rotation.set(0, yawRad + Math.PI, 0);
-                fpvCamera.updateProjectionMatrix();
-                fpvRenderer.render(scene, fpvCamera);
-            }
+            // Add ground plane visible from drone's perspective
+            const fpvGround = new THREE.Mesh(
+                new THREE.PlaneGeometry(20, 20, 10, 10),
+                new THREE.MeshBasicMaterial({
+                    color: 0x3a3a3a,
+                    side: THREE.DoubleSide,
+                    wireframe: false
+                })
+            );
+            fpvGround.rotation.x = -Math.PI / 2;
+            fpvGround.position.set(0, 0, 0);
+            fpvScene.add(fpvGround);
+
+            // Add obstacles visible from drone's perspective
+            const fpvBoxMat = new THREE.MeshBasicMaterial({ color: 0x8b4513 });
+            const fpvWallMat = new THREE.MeshBasicMaterial({ color: 0x4682b4 });
+            const fpvPillarMat = new THREE.MeshBasicMaterial({ color: 0x9370db });
+
+            // FPV obstacles
+            const fpvObs1 = new THREE.Mesh(new THREE.BoxGeometry(4, 3, 4), fpvBoxMat);
+            fpvObs1.position.set(-8, 1, -4);
+            fpvScene.add(fpvObs1);
+
+            const fpvObs2 = new THREE.Mesh(new THREE.BoxGeometry(4, 3, 4), fpvBoxMat);
+            fpvObs2.position.set(6, 1, -6);
+            fpvScene.add(fpvObs2);
+
+            const fpvWall = new THREE.Mesh(new THREE.BoxGeometry(1, 2, 20), fpvWallMat);
+            fpvWall.position.set(-15, 1, 0);
+            fpvScene.add(fpvWall);
+
+            const fpvPillar1 = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 2.5, 16), fpvPillarMat);
+            fpvPillar1.position.set(-2, 1.25, -10);
+            fpvScene.add(fpvPillar1);
+
+            const fpvPillar2 = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 2.5, 16), fpvPillarMat);
+            fpvPillar2.position.set(8, 1.25, 8);
+            fpvScene.add(fpvPillar2);
+
+            const fpvCamera = new THREE.PerspectiveCamera(70, 4/3, 0.1, 10);
+            const fpvRenderer = new THREE.WebGLRenderer({ antialias: true });
+            fpvRenderer.setClearColor(0x000000, 1);
+            fpvRenderer.setPixelRatio(window.devicePixelRatio);
+            fpvRenderer.setSize(267, 200);
+            fpvCanvas.appendChild(fpvRenderer.domElement);
 
             // KEYBOARD CONTROLS
             const keys = {};
             window.addEventListener('keydown', (e) => {
                 keys[e.key] = true;
-                // Prevent arrow keys from scrolling the page
                 if(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'w', 'a', 's', 'd'].includes(e.key)) {
                     e.preventDefault();
                 }
@@ -565,83 +607,94 @@
 
             function updateStatus() {
                 document.getElementById('status').textContent =
-                    `✅ Yaw: ${droneState.yaw.toFixed(1)}° | Pitch: ${droneState.pitch.toFixed(1)}° | Roll: ${droneState.roll.toFixed(1)}° | Alt: ${droneState.altitude.toFixed(1)}m | X: ${droneState.x.toFixed(1)} | Z: ${droneState.z.toFixed(1)}`;
+                    `✅ Yaw: ${droneState.yaw.toFixed(1)}° | Pitch: ${droneState.pitch.toFixed(1)}° | Roll: ${droneState.roll.toFixed(1)}° | Alt: ${droneState.altitude.toFixed(1)}m | X: ${droneState.x.toFixed(1)} | Z: ${droneState.z.toFixed(1)} | Coll: ${collisionWarning ? 'Yes' : 'No'}`;
             }
 
-            // Movement speed
-            const MOVE_SPEED = 0.1;
+            let collisionWarning = false;
+
+            let lastTime = Date.now();
 
             function animate() {
                 requestAnimationFrame(animate);
 
-                // Time delta for smooth animation
                 const now = Date.now();
                 const delta = (now - lastTime) / 1000;
                 lastTime = now;
 
-                // Flight controls
-                // A/D for yaw (turn left/right)
-                if(keys['a']) droneState.yaw = (droneState.yaw - 3) % 360;
-                if(keys['d']) droneState.yaw = (droneState.yaw + 3) % 360;
+                // Movement speed (units per second)
+                const speed = 0.5;
+                const yawSpeed = 90;  // degrees per second
+                const altitudeSpeed = 1.0;
+                const rollSpeed = 180;
 
-                // W/S for forward/backward movement (pitch-based thrust)
+                // W/S for forward/backward movement
                 if(keys['w']) {
-                    droneState.pitch = Math.min(20, droneState.pitch + 1);
+                    droneState.pitch = Math.min(20, droneState.pitch + 30 * delta);
                     const rad = THREE.MathUtils.degToRad(droneState.yaw);
-                    droneState.x -= Math.sin(rad) * 0.1;
-                    droneState.z -= Math.cos(rad) * 0.1;
+                    const newX = droneState.x - Math.sin(rad) * speed * delta;
+                    const newZ = droneState.z - Math.cos(rad) * speed * delta;
+                    if(!checkCollision(newX, newZ)) {
+                        droneState.x = newX;
+                        droneState.z = newZ;
+                    } else {
+                        collisionWarning = true;
+                    }
                 }
                 if(keys['s']) {
-                    droneState.pitch = Math.max(-20, droneState.pitch - 1);
+                    droneState.pitch = Math.max(-20, droneState.pitch - 30 * delta);
                     const rad = THREE.MathUtils.degToRad(droneState.yaw);
-                    droneState.x += Math.sin(rad) * 0.1;
-                    droneState.z += Math.cos(rad) * 0.1;
+                    const newX = droneState.x + Math.sin(rad) * speed * delta;
+                    const newZ = droneState.z + Math.cos(rad) * speed * delta;
+                    if(!checkCollision(newX, newZ)) {
+                        droneState.x = newX;
+                        droneState.z = newZ;
+                    } else {
+                        collisionWarning = true;
+                    }
                 }
 
-                // Arrow keys for altitude (up/down) and roll (left/right tilt)
+                // A/D for yaw (turn left/right)
+                if(keys['a']) droneState.yaw = (droneState.yaw + yawSpeed * delta) % 360;   // Turn left
+                if(keys['d']) droneState.yaw = (droneState.yaw - yawSpeed * delta + 360) % 360;  // Turn right
+
+                // Arrow keys for altitude and roll
                 if(keys['ArrowUp']) {
-                    droneState.altitude = Math.min(10, droneState.altitude + 0.05);
+                    droneState.altitude = Math.min(10, droneState.altitude + altitudeSpeed * delta);
+                    collisionWarning = false;
                 }
                 if(keys['ArrowDown']) {
-                    droneState.altitude = Math.max(0.5, droneState.altitude - 0.05);
+                    droneState.altitude = Math.max(0.5, droneState.altitude - altitudeSpeed * delta);
+                    collisionWarning = false;
                 }
-                if(keys['ArrowLeft']) droneState.roll = Math.max(-30, droneState.roll - 1);
-                if(keys['ArrowRight']) droneState.roll = Math.min(30, droneState.roll + 1);
+                if(keys['ArrowLeft']) droneState.roll = Math.max(-30, droneState.roll - rollSpeed * delta);
+                if(keys['ArrowRight']) droneState.roll = Math.min(30, droneState.roll + rollSpeed * delta);
 
-                // Reset pitch when key released
+                // Reset collision warning
                 if(!keys['w'] && !keys['s']) {
-                    if(droneState.pitch > 0) droneState.pitch = Math.max(0, droneState.pitch - 0.5);
-                    if(droneState.pitch < 0) droneState.pitch = Math.min(0, droneState.pitch + 0.5);
+                    collisionWarning = false;
                 }
 
                 updateDrone();
                 updateRays();
 
-                lidarLid.rotation.y += 0.02;
-
-                const pulse = 0.3 + 0.2 * Math.sin(Date.now() / 300);
-                rays.forEach(r => r.material.opacity = pulse);
+                // Update FPV camera position and orientation
+                const yawRad = THREE.MathUtils.degToRad(droneState.yaw);
+                fpvCamera.position.set(
+                    droneState.x,
+                    droneState.altitude + 0.3,
+                    droneState.z
+                );
+                fpvCamera.rotation.set(0, -yawRad, 0);
+                fpvCamera.updateProjectionMatrix();
+                fpvRenderer.render(fpvScene, fpvCamera);
 
                 updateStatus();
                 renderer.render(scene, camera);
-                updateFPV();
             }
 
-            // Initialize FPV renderer first
-            initFPV();
-
             animate();
-            drawGrid();
-            update2DMap();
 
-            window.addEventListener('resize', () => {
-                const containerWidth = sceneElement ? sceneElement.clientWidth : sceneContainer.clientWidth;
-                const containerHeight = sceneElement ? sceneElement.clientHeight : sceneContainer.clientHeight;
-
-                renderer.setSize(Math.max(1, containerWidth), Math.max(1, containerHeight));
-                camera.aspect = Math.max(0.1, containerWidth / containerHeight);
-                camera.updateProjectionMatrix();
-            });
+            window.addEventListener('resize', updateSize);
         }); // End DOMContentLoaded
     </script>
 </body>
