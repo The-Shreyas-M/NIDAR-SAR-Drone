@@ -206,8 +206,8 @@
 
             const aspect = Math.max(0.1, (window.innerWidth - 350 - 20) / 4 / (window.innerHeight - 160));
             const camera = new THREE.PerspectiveCamera(60, aspect, 0.1, 100);
-            camera.position.set(0, 10, 20);
-            camera.lookAt(0, 0, 0);
+            camera.position.set(0, 5, 10);
+            camera.lookAt(0, 1, 0);
             camera.up.set(0, 1, 0);
 
             const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
@@ -252,7 +252,7 @@
             scene.add(ground);
 
             // OBSTACLES - the maze environment
-            const boxMat = new THREE.MeshBasicMaterial({ color: 0x8b4513 });
+            const boxMat = new THREE.MeshBasicMaterial({ color: 0xdaa520 });
             const boxGeo = new THREE.BoxGeometry(4, 3, 4);
 
             const obs1 = new THREE.Mesh(boxGeo, boxMat);
@@ -271,12 +271,12 @@
             obs4.position.set(10, 0.75, 4);
             scene.add(obs4);
 
-            const wallMat = new THREE.MeshBasicMaterial({ color: 0x7a7a7a });
+            const wallMat = new THREE.MeshBasicMaterial({ color: 0x4682b4 });
             const wall = new THREE.Mesh(new THREE.BoxGeometry(1, 2, 20), wallMat);
             wall.position.set(-15, 1, 0);
             scene.add(wall);
 
-            const pillarMat = new THREE.MeshBasicMaterial({ color: 0x888888 });
+            const pillarMat = new THREE.MeshBasicMaterial({ color: 0x9370db });
             const pillar1 = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 2.5, 16), pillarMat);
             pillar1.position.set(-2, 1.25, -10);
             scene.add(pillar1);
@@ -289,32 +289,44 @@
             const droneGroup = new THREE.Group();
             scene.add(droneGroup);
 
+            // Drone body
             droneGroup.add(new THREE.Mesh(
                 new THREE.BoxGeometry(0.4, 0.2, 0.6),
-                new THREE.MeshBasicMaterial({ color: 0xff6b6b })
+                new THREE.MeshBasicMaterial({ color: 0xff6b6b, transparent: true, opacity: 0.9 })
             ));
 
+            // Drone base (hovering platform)
             const base = new THREE.Mesh(
-                new THREE.CircleGeometry(0.3, 32),
-                new THREE.MeshBasicMaterial({ color: 0x2c3e50 })
+                new THREE.CircleGeometry(0.35, 32),
+                new THREE.MeshBasicMaterial({ color: 0x4a90e2, transparent: true, opacity: 0.8 })
             );
             base.rotation.x = -Math.PI / 2;
-            base.position.y = -0.1;
+            base.position.y = 0.3;
             droneGroup.add(base);
 
+            // LiDAR base cylinder
             const lidarBase = new THREE.Mesh(
-                new THREE.CylinderGeometry(0.1, 0.1, 0.05, 16),
-                new THREE.MeshBasicMaterial({ color: 0x4a90e2 })
+                new THREE.CylinderGeometry(0.12, 0.12, 0.08, 16),
+                new THREE.MeshBasicMaterial({ color: 0x00ff88 })
             );
-            lidarBase.position.y = 0.15;
+            lidarBase.position.y = 0.45;
             droneGroup.add(lidarBase);
 
+            // LiDAR lid (top cover)
             const lidarLid = new THREE.Mesh(
-                new THREE.CylinderGeometry(0.15, 0.15, 0.01, 16),
-                new THREE.MeshBasicMaterial({ color: 0x2a2a2a })
+                new THREE.CylinderGeometry(0.18, 0.18, 0.02, 16),
+                new THREE.MeshBasicMaterial({ color: 0x2c3e50 })
             );
-            lidarLid.position.y = 0.20;
+            lidarLid.position.y = 0.52;
             droneGroup.add(lidarLid);
+
+            // Add altitude marker for drone
+            const altMarker = new THREE.Mesh(
+                new THREE.SphereGeometry(0.05, 8, 8),
+                new THREE.MeshBasicMaterial({ color: 0xffff00 })
+            );
+            altMarker.visible = false;
+            droneGroup.add(altMarker);
 
             // LIDAR RAYS - Use 100 for performance
             const numRays = 100;
@@ -332,11 +344,14 @@
             const droneState = {
                 x: 0,
                 z: 0,
-                altitude: 1.5,
+                altitude: 2.0,
                 yaw: 0,
                 pitch: 0,
                 roll: 0
             };
+
+            // Time tracking for auto-pilot demo
+            let lastTime = Date.now();
 
             function updateDrone() {
                 droneGroup.position.set(droneState.x, droneState.altitude, droneState.z);
@@ -559,6 +574,11 @@
             function animate() {
                 requestAnimationFrame(animate);
 
+                // Time delta for smooth animation
+                const now = Date.now();
+                const delta = (now - lastTime) / 1000;
+                lastTime = now;
+
                 // Flight controls
                 // A/D for yaw (turn left/right)
                 if(keys['a']) droneState.yaw = (droneState.yaw - 3) % 360;
@@ -568,14 +588,14 @@
                 if(keys['w']) {
                     droneState.pitch = Math.min(20, droneState.pitch + 1);
                     const rad = THREE.MathUtils.degToRad(droneState.yaw);
-                    droneState.x -= Math.sin(rad) * MOVE_SPEED;
-                    droneState.z -= Math.cos(rad) * MOVE_SPEED;
+                    droneState.x -= Math.sin(rad) * 0.1;
+                    droneState.z -= Math.cos(rad) * 0.1;
                 }
                 if(keys['s']) {
                     droneState.pitch = Math.max(-20, droneState.pitch - 1);
                     const rad = THREE.MathUtils.degToRad(droneState.yaw);
-                    droneState.x += Math.sin(rad) * MOVE_SPEED;
-                    droneState.z += Math.cos(rad) * MOVE_SPEED;
+                    droneState.x += Math.sin(rad) * 0.1;
+                    droneState.z += Math.cos(rad) * 0.1;
                 }
 
                 // Arrow keys for altitude (up/down) and roll (left/right tilt)
@@ -590,8 +610,8 @@
 
                 // Reset pitch when key released
                 if(!keys['w'] && !keys['s']) {
-                    if(droneState.pitch > 0) droneState.pitch = Math.max(0, droneState.pitch - 1);
-                    if(droneState.pitch < 0) droneState.pitch = Math.min(0, droneState.pitch + 1);
+                    if(droneState.pitch > 0) droneState.pitch = Math.max(0, droneState.pitch - 0.5);
+                    if(droneState.pitch < 0) droneState.pitch = Math.min(0, droneState.pitch + 0.5);
                 }
 
                 updateDrone();
