@@ -487,6 +487,10 @@
         const keys = {};
         window.addEventListener('keydown', (e) => {
             keys[e.key] = true;
+            // Prevent arrow keys from scrolling the page
+            if(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'w', 'a', 's', 'd'].includes(e.key)) {
+                e.preventDefault();
+            }
         });
         window.addEventListener('keyup', (e) => {
             keys[e.key] = false;
