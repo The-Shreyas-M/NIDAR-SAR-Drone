@@ -556,8 +556,8 @@
         update2DMap();
 
         window.addEventListener('resize', () => {
-            renderer.setSize(window.innerWidth / 2.5, window.innerHeight - 160);
-            camera.aspect = window.innerWidth / 2.5 / (window.innerHeight - 160);
+            renderer.setSize(Math.max(1, window.innerWidth - 350 - 20), window.innerHeight - 160);
+            camera.aspect = Math.max(0.1, (window.innerWidth - 350) / 4 / (window.innerHeight - 160));
             camera.updateProjectionMatrix();
         });
     </script>
