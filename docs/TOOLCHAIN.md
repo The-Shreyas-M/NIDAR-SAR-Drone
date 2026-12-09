@@ -14,3 +14,6 @@ Add a row the moment something new is installed or first used. Replaced tools st
 | ros_gz | (package) | `sudo apt install ros-lyrical-ros-gz` | bridge between Gazebo and ROS 2 | 2026-12-07 |
 | ros_gz_bridge | (package) | `sudo apt install ros-lyrical-ros-gz-bridge` | topic mapping Gazebo ↔ ROS 2 | 2026-12-07 |
 | gitleaks | 8.18.2 | `wget https://github.com/gitleaks/gitleaks/releases/download/v8.18.2/gitleaks_8.18.2_linux_x64.tar.gz && tar -xzf ...` | Secret scanning for team repo validation | 2026-12-06 |
+| gazebo Docker image | 11.15.1 | `docker pull gazebo:latest` | Simulation testing on Ubuntu 26.04 (no native Gazebo 11 packages) | 2026-12-09 |
+| Three.js | 0.154.0 | CDN from unpkg.com | 3D visualization in web browser for simulation viewer | 2026-12-09 |
+| Python http.server | (stdlib) | Built-in Python module | HTTP server for web-based simulation viewer | 2026-12-09 |
