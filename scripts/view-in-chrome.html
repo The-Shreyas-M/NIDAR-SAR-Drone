@@ -518,22 +518,25 @@
             }
 
             function update2DMap() {
-                // Update drone marker position
+                // Update drone marker position - always at center for follower view
                 const marker = mapSvg.querySelector('.drone-marker') ||
                     mapSvg.querySelector('#drone-marker');
                 if (marker) {
-                    marker.setAttribute('cx', 20 - droneState.x);
-                    marker.setAttribute('cy', 15 + droneState.z);
+                    // Drone stays at center of map
+                    marker.setAttribute('cx', 20);
+                    marker.setAttribute('cy', 15);
                 }
 
-                // Update ray lines
+                // Update ray lines - show world geometry around drone
+                // Rays originate from center and show what LiDAR would detect
                 for(let i = 0; i < numRays; i++) {
                     const angle = (i / numRays) * Math.PI * 2;
                     const distance = getRayDistance(angle);
-                    const rayEndX = droneState.x + Math.cos(angle) * distance;
-                    const rayEndZ = droneState.z + Math.sin(angle) * distance;
-                    rayLines[i].setAttribute('x2', 20 - rayEndX * 0.5);
-                    rayLines[i].setAttribute('y2', 15 - rayEndZ * 0.5);
+                    // Scale: 1m = 2 units on SVG, Z inverted
+                    const rayEndX = 20 + Math.sin(angle) * distance * 0.5;
+                    const rayEndZ = 15 - Math.cos(angle) * distance * 0.5;
+                    rayLines[i].setAttribute('x2', rayEndX);
+                    rayLines[i].setAttribute('y2', rayEndZ);
                 }
             }
 
