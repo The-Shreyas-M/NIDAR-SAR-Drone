@@ -10,7 +10,7 @@ import json
 import os
 import subprocess
 
-PORT = 8087
+PORT = 8080
 
 class ReusableTCPServer(socketserver.TCPServer):
     allow_reuse_address = True
@@ -93,7 +93,7 @@ class SimulationHandler(http.server.SimpleHTTPRequestHandler):
 def run_server():
     with ReusableTCPServer(("", PORT), SimulationHandler) as httpd:
         print(f"Web Simulation Server running at http://localhost:{PORT}")
-        print("Access from Windows Chrome at: http://<SERVER-IP>:8087")
+        print("Access from Windows Chrome at: http://<SERVER-IP>:8080")
         httpd.serve_forever()
 
 if __name__ == "__main__":
