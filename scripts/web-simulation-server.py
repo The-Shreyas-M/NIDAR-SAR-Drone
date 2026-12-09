@@ -12,7 +12,7 @@ import subprocess
 import threading
 import time
 
-PORT = 8082
+PORT = 8084
 
 class GazeboDataGetter:
     """Fetch data from Gazebo simulation"""
@@ -313,7 +313,7 @@ class SimulationHandler(http.server.SimpleHTTPRequestHandler):
 def run_server():
     with socketserver.TCPServer(("", PORT), SimulationHandler) as httpd:
         print(f"Web Simulation Server running at http://localhost:{PORT}")
-        print("Access from Windows Chrome at: http://<SERVER-IP>:8082")
+        print("Access from Windows Chrome at: http://<SERVER-IP>:8084")
         httpd.serve_forever()
 
 if __name__ == "__main__":
