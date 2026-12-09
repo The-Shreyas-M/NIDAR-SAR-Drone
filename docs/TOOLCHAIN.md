@@ -17,3 +17,5 @@ Add a row the moment something new is installed or first used. Replaced tools st
 | gazebo Docker image | 11.15.1 | `docker pull gazebo:latest` | Simulation testing on Ubuntu 26.04 (no native Gazebo 11 packages) | 2026-12-09 |
 | Three.js | 0.154.0 | CDN from unpkg.com | 3D visualization in web browser for simulation viewer | 2026-12-09 |
 | Python http.server | (stdlib) | Built-in Python module | HTTP server for web-based simulation viewer | 2026-12-09 |
+| requests (Python) | 2.x | `pip3 install requests` | HTTP client for inspection scripts | 2026-12-09 |
+| WebGL Test page | (html) | Created for debugging | Browser compatibility and WebGL context verification | 2026-12-09 |

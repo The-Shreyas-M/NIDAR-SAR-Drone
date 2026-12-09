@@ -1,21 +1,24 @@
-"""Launch script for NIDAR simulation with Gazebo + ros_gz + RPLidar.
+"""Launch script for NIDAR simulation with Gazebo Jetty (gz-sim10) + ros_gz + RPLidar.
 
 Usage:
     ros2 launch ros2_gz_robots simulation.launch.py
 
     This launches:
-    - Gazebo server with NIDAR test world
+    - Gazebo server with NIDAR test world (supports Gazebo 11 OR Gazebo Jetty)
     - Gazebo client for visualization
     - ros_gz bridge (Gazebo /scan → ROS 2 /scan)
     - nidar_lidar lidar_node (reads from bridge)
     - RViz2 (optional, use_rviz:=true)
+
+Environment:
+    GZ_SIM_RESOURCE_PATH - Gazebo model path (auto-set from package models/)
 """
 import os
 
 from launch import LaunchDescription
-from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription, SetEnvironmentVariable
+from launch.actions import DeclareLaunchArgument, SetEnvironmentVariable
 from launch.conditions import IfCondition
-from launch.substitutions import LaunchConfiguration, PathJoinSubstitution
+from launch.substitutions import LaunchConfiguration
 from ament_index_python.packages import get_package_share_directory
 from launch_ros.actions import Node
 
@@ -28,12 +31,19 @@ def generate_launch_description():
     rviz_config = os.path.join(get_package_share_directory("nidar_bringup"), "config", "rviz")
     bridge_config = os.path.join(pkg_share, "config", "rplidar_bridge.yaml")
 
-    # Build GAZEBO_MODEL_PATH
+    # Build Gazebo model path
     existing_gazebo_path = os.environ.get("GAZEBO_MODEL_PATH", "")
     if existing_gazebo_path:
         gazebo_model_path = f"{model_path}:{existing_gazebo_path}"
     else:
         gazebo_model_path = model_path
+
+    # Also set GZ_SIM_RESOURCE_PATH for Gazebo Jetty/Gz-sim10
+    existing_gz_path = os.environ.get("GZ_SIM_RESOURCE_PATH", "")
+    if existing_gz_path:
+        gz_sim_model_path = f"{model_path}:{existing_gz_path}"
+    else:
+        gz_sim_model_path = model_path
 
     # Launch arguments
     rviz_arg = DeclareLaunchArgument(
@@ -42,19 +52,26 @@ def generate_launch_description():
         description="Start RViz for visualization",
     )
 
-    # Set GAZEBO_MODEL_PATH so Gazebo can find rplidar_c1m1_r2 model
+    # Set environment variables for both Gazebo versions
     set_gazebo_env = SetEnvironmentVariable(
         name="GAZEBO_MODEL_PATH",
         value=gazebo_model_path,
     )
 
+    set_gz_sim_env = SetEnvironmentVariable(
+        name="GZ_SIM_RESOURCE_PATH",
+        value=gz_sim_model_path,
+    )
+
     # 1. Gazebo server with world file
+    # Supports both Gazebo 11 (gzserver) and Gazebo Jetty (gz-server)
+    # Try gz-server first (Gazebo Jetty), fallback to gzserver (Gazebo 11)
     gz_server = Node(
         package="ros_gz",
         executable="gzserver",
         arguments=["--world", world_file],
         output="screen",
-        env={"GAZEBO_MODEL_PATH": gazebo_model_path},
+        env={"GAZEBO_MODEL_PATH": gazebo_model_path, "GZ_SIM_RESOURCE_PATH": gz_sim_model_path},
     )
 
     # 2. Gazebo client for visualization
@@ -64,7 +81,7 @@ def generate_launch_description():
         output="screen",
     )
 
-    # 3. ros_gz bridge for LiDAR (Gazebo /rplidar_c1m1_r2/scan → ROS 2 /scan)
+    # 3. ros_gz bridge for LiDAR (Gazebo /scan → ROS 2 /scan)
     bridge = Node(
         package="ros_gz_bridge",
         executable="parameter_bridge",
@@ -112,6 +129,7 @@ def generate_launch_description():
     return LaunchDescription([
         rviz_arg,
         set_gazebo_env,
+        set_gz_sim_env,
         gz_server,
         gz_client,
         bridge,

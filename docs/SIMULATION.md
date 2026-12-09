@@ -11,8 +11,35 @@ Think of `nidar_lidar` as **a little machine that watches the room with light**:
 
 ## What you need
 
+**Ubuntu 26.04 (Resolute) - Gazebo Jetty Edition**
+
+This simulation is designed for **Ubuntu 26.04 with Gazebo Jetty (gz-sim10)**, which is the recommended pairing with ROS 2 Lyrical.
+
+**Install on Ubuntu 26.04:**
+
+```bash
+# Install Gazebo Jetty (recommended for Ubuntu 26.04)
+curl -sSL https://packages.osrfoundation.org/keys/osrf-archive-keyring.gpg -o /tmp/osrf-key.gpg
+sudo mv /tmp/osrf-key.gpg /usr/share/keyrings/
+echo "deb [signed-by=/usr/share/keyrings/osrf-key.gpg] http://packages.osrfoundation.org/deb resolute main" | sudo tee /etc/apt/sources.list.d/gazebo.list
+
+# Install ROS 2 repository
+curl -sSL https://raw.githubusercontent.com/ros/rosdistro/master/ros.key -o /tmp/ros-key.pub
+sudo mv /tmp/ros-key.pub /usr/share/keyrings/
+echo "deb [arch=$(dpkg --print-architecture) signed-by=/usr/share/keyrings/ros-key.pub] http://packages.ros.org/ros2/ubuntu resolute main" | sudo tee /etc/apt/sources.list.d/ros2.list
+
+# Install packages
+sudo apt update
+sudo apt install -y gz-jetty ros-lyrical-ros-gz-bridge ros-lyrical-rviz2 python3-colcon-common-extensions
+```
+
+**Quick verification** (check what's installed):
+```bash
+bash scripts/verify-simulation.sh
+```
+
 This repo contains everything for simulation. No setup needed right here — we're building a stand-alone "fake robot" package that can:
-- Run on any machine with Ubuntu 26.04 + ROS 2 Lyrical
+- Run on Ubuntu 26.04 + ROS 2 Lyrical + Gazebo Jetty
 - Use Gazebo (the computer room builder) → simulates the LiDAR
 - Use ros_gz (the bridge) → talks to ROS
 - Uses `lidar_node` exactly like the real Pi (same parameters, same behavior, but reading from Gazebo instead of USB)
@@ -30,8 +57,12 @@ source /opt/ros/lyrical/setup.bash
 ros2 launch ros2_gz_robots simulation.launch.py
 ```
 
+**Gazebo/Jersey Selection:**
+- On Ubuntu 26.04: Uses Gazebo Jetty (gz-sim10) automatically when installed via `gz-jetty`
+- On Ubuntu 22.04: Supports both Gazebo 11 and Gazebo Jetty
+
 What happens:
-- Gazebo opens a window showing a floor (world) + the LiDAR robot (with a flat dome and a glowing ring)
+- Gazebo (gzserver/gz-server) opens a window showing a floor (world) + the LiDAR robot (with a flat dome and a glowing ring)
 - The LiDAR spins (you'll see the mesh "faint" pulse — visual cue for scanning)
 - The ros_gz bridge starts, listening for the fake scan data from Gazebo
 - Our lidar_node starts but "searches" for USB `/dev/rplidar` which isn't there; it logs a warning
