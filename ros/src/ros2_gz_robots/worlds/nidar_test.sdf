@@ -4,28 +4,140 @@
     <!-- Gravity -->
     <gravity>0 0 -9.81</gravity>
 
-    <!-- Atmospheric drag (air density on Earth) -->
-    <air_density>1.225</air_density>
-
     <scene>
       <ambient>0.2 0.2 0.2 1.0</ambient>
       <background>0.7 0.7 0.7 1.0</background>
-      <fog>1 0.7 0.7 1 0.0</fog>
     </scene>
 
-    <!-- Ground plane -->
-    <include>
-      <uri>model://ground_plane</uri>
-    </include>
-
     <!-- Lighting -->
-    <include>
-      <uri>model://sun</uri>
-    </include>
+    <light name="sun" type="directional">
+      <cast_shadows>true</cast_shadows>
+      <pose>0 0 10 0 0 0</pose>
+      <diffuse>1.0 1.0 1.0 1.0</diffuse>
+      <specular>0.8 0.8 0.8 1.0</specular>
+      <direction>-0.577 0 0</direction>
+    </light>
 
-    <!-- RPLidar C1M1 R2 model -->
-    <include>
-      <uri>model://rplidar_c1m1_r2</uri>
-    </include>
+    <!-- Ground plane -->
+    <model name="ground_plane">
+      <static>true</static>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <plane>
+              <normal>0 0 1</normal>
+              <size>100 100</size>
+            </plane>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <plane>
+              <normal>0 0 1</normal>
+              <size>100 100</size>
+            </plane>
+          </geometry>
+          <material>
+            <ambient>0.8 0.8 0.8 1</ambient>
+            <diffuse>0.9 0.9 0.9 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- RPLidar C1M1 R2 model - inline -->
+    <model name="rplidar_c1m1_r2">
+      <static>false</static>
+      <pose>0 0 0.045 0 0 0</pose>
+
+      <!-- Base plate (mechanical mount) -->
+      <link name="base">
+        <pose>0 0 0.02 0 0 0</pose>
+        <visual name="base_visual">
+          <geometry>
+            <cylinder>
+              <radius>0.08</radius>
+              <length>0.02</length>
+            </cylinder>
+          </geometry>
+          <material>
+            <ambient>0.8 0.8 0.8 1.0</ambient>
+            <diffuse>0.9 0.95 1.0 1.0</diffuse>
+          </material>
+        </visual>
+      </link>
+
+      <!-- Scan dome (flat shield dome) -->
+      <link name="dome">
+        <pose>0 0 0.075 0 0 0</pose>
+        <visual name="dome_visual">
+          <geometry>
+            <cylinder>
+              <radius>0.08</radius>
+              <length>0.01</length>
+            </cylinder>
+          </geometry>
+          <material>
+            <ambient>0.3 0.6 1.0 1.0</ambient>
+            <diffuse>0.6 0.8 1.0 1.0</diffuse>
+          </material>
+        </visual>
+
+        <!-- RAY SENSOR attached to dome -->
+        <sensor type="ray" name="rplidar_sensor">
+          <update_rate>10.0</update_rate>
+          <visualize>false</visualize>
+          <ray>
+            <scan>
+              <horizontal>
+                <samples>1081</samples>
+                <resolution>1.0</resolution>
+                <min_angle>0</min_angle>
+                <max_angle>6.283185307179586</max_angle>
+              </horizontal>
+            </scan>
+            <range>
+              <min>0.05</min>
+              <max>12.0</max>
+              <resolution>0.01</resolution>
+            </range>
+          </ray>
+        </sensor>
+      </link>
+
+      <!-- Scan unit (cylindrical sensor body) -->
+      <link name="scan_unit">
+        <pose>0 0 0.05 0 0 0</pose>
+        <visual name="scan_unit_visual">
+          <geometry>
+            <cylinder>
+              <radius>0.05</radius>
+              <length>0.01</length>
+            </cylinder>
+          </geometry>
+          <material>
+            <ambient>0.8 0.8 0.8 1.0</ambient>
+            <diffuse>0.95 0.95 0.95 1.0</diffuse>
+          </material>
+        </visual>
+      </link>
+
+      <!-- Scan ring (neon accent ring) -->
+      <link name="ring">
+        <pose>0 0 0.08 0 0 0</pose>
+        <visual name="ring_visual">
+          <geometry>
+            <cylinder>
+              <radius>0.085</radius>
+              <length>0.015</length>
+            </cylinder>
+          </geometry>
+          <material>
+            <ambient>1.0 0.0 1.0 1.0</ambient>
+            <diffuse>1.0 0.3 1.0 1.0</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
   </world>
 </sdf>
