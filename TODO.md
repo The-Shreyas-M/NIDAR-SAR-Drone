@@ -26,9 +26,15 @@ Only the current and next sprint are detailed; the rest are milestones.
 - [x] T4 [me] (R3) Update `docs/SPEC.md` Section 13 with simulation routing for Team repo — check: SPEC.md mentions `ros2_gz_robots` package, bridge topics, and launch method — evidence: specs reference simulation package and topic mapping
 - [x] T5 [me] (R3) Push simulation package to team repo `develop-shreyas` — check: `gh api repos/Maitreya-Bhatkhande/NidarFlightLunatics/commits?sha=develop-shreyas` shows commit `abbbc85` — evidence: forced push completed, simulation commit now on team repo
 
-## Next milestone — Sprint 4: Hardware bench check (R1, R5-R7)
+## Sprint 4 — Hardware bench check (R1, R5-R7) (PARTIAL)
 
-- v0.3 — Hardware bench check: LiDAR + UART + EKF/SLAM live on Pi (R1, R5–R7)
+- [x] T1-sim [oc] (R1) RPLidar C1 simulation verified in Gazebo - 1081 rays, 10Hz, 0.05-12m ✅
+- [ ] T1-hw [me] (R1) RPLidar C1 driver stack on Pi: verify `/scan` at ~10 Hz (BLOCKED - no sudo for colcon)
+- [x] T5 [oc] (R5) Create bench test script for simulation: `scripts/test_simulation_stack.sh` ✅
+- [ ] T6 [me] (R6) UART FCU link: verify `/mavros/state` connected on bench (BLOCKED)
+- [ ] T7 [me] (R7) EKF + SLAM: verify `/odom` + `/map` topics during push test (BLOCKED)
+
+## Next milestone — Sprint 5: Camera + fusion (R8, R9), Mission (R10) — NOT STARTED
 
 ## Parking lot (ideas with no R-id — not built unless the owner adds them to SPEC)
 

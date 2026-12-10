@@ -1,13 +1,12 @@
-"""Launch script for NIDAR simulation with Gazebo Jetty (gz-sim10) + ros_gz + RPLidar.
+"""Launch script for NIDAR simulation with Gazebo Fortress (gz-sim10) + ros_gz + RPLidar.
 
 Usage:
     ros2 launch ros2_gz_robots simulation.launch.py
 
     This launches:
-    - Gazebo server with NIDAR test world (supports Gazebo 11 OR Gazebo Jetty)
-    - Gazebo client for visualization
+    - Gazebo Fortress server with NIDAR test world
+    - Gazebo client for visualization (optional, use_client:=true)
     - ros_gz bridge (Gazebo /scan → ROS 2 /scan)
-    - nidar_lidar lidar_node (reads from bridge)
     - RViz2 (optional, use_rviz:=true)
 
 Environment:
@@ -16,7 +15,7 @@ Environment:
 import os
 
 from launch import LaunchDescription
-from launch.actions import DeclareLaunchArgument, SetEnvironmentVariable
+from launch.actions import DeclareLaunchArgument, SetEnvironmentVariable, ExecuteProcess
 from launch.conditions import IfCondition
 from launch.substitutions import LaunchConfiguration
 from ament_index_python.packages import get_package_share_directory
@@ -38,7 +37,7 @@ def generate_launch_description():
     else:
         gazebo_model_path = model_path
 
-    # Also set GZ_SIM_RESOURCE_PATH for Gazebo Jetty/Gz-sim10
+    # Also set GZ_SIM_RESOURCE_PATH for Gazebo Fortress
     existing_gz_path = os.environ.get("GZ_SIM_RESOURCE_PATH", "")
     if existing_gz_path:
         gz_sim_model_path = f"{model_path}:{existing_gz_path}"
@@ -46,39 +45,43 @@ def generate_launch_description():
         gz_sim_model_path = model_path
 
     # Launch arguments
+    client_arg = DeclareLaunchArgument(
+        "use_client",
+        default_value="true",
+        description="Start Gazebo client for visualization",
+    )
     rviz_arg = DeclareLaunchArgument(
         "use_rviz",
-        default_value="true",
+        default_value="false",
         description="Start RViz for visualization",
     )
 
-    # Set environment variables for both Gazebo versions
-    set_gazebo_env = SetEnvironmentVariable(
-        name="GAZEBO_MODEL_PATH",
-        value=gazebo_model_path,
-    )
-
+    # Set environment variables for Gazebo Fortress
     set_gz_sim_env = SetEnvironmentVariable(
         name="GZ_SIM_RESOURCE_PATH",
         value=gz_sim_model_path,
     )
 
-    # 1. Gazebo server with world file
-    # Supports both Gazebo 11 (gzserver) and Gazebo Jetty (gz-server)
-    # Try gz-server first (Gazebo Jetty), fallback to gzserver (Gazebo 11)
-    gz_server = Node(
-        package="ros_gz",
-        executable="gzserver",
-        arguments=["--world", world_file],
-        output="screen",
-        env={"GAZEBO_MODEL_PATH": gazebo_model_path, "GZ_SIM_RESOURCE_PATH": gz_sim_model_path},
+    set_gazebo_env = SetEnvironmentVariable(
+        name="GAZEBO_MODEL_PATH",
+        value=gazebo_model_path,
     )
 
-    # 2. Gazebo client for visualization
-    gz_client = Node(
-        package="ros_gz",
-        executable="gzclient",
+    # 1. Gazebo Fortress server with world file
+    # Uses direct binary launcher for Gazebo Jet (gz-sim10)
+    gz_sim_bin = "/opt/ros/lyrical/opt/gz_sim_vendor/libexec/gz/sim10/gz-sim-main"
+    gz_server = ExecuteProcess(
+        cmd=[gz_sim_bin, "-s", world_file],
         output="screen",
+        env={"GZ_SIM_RESOURCE_PATH": gz_sim_model_path, "GAZEBO_MODEL_PATH": gazebo_model_path},
+    )
+
+    # 2. Gazebo client for visualization (optional)
+    gz_gui = ExecuteProcess(
+        cmd=["gz", "sim", "--gui"],
+        output="screen",
+        condition=IfCondition(LaunchConfiguration("use_client")),
+        env={"GZ_SIM_RESOURCE_PATH": gz_sim_model_path, "GAZEBO_MODEL_PATH": gazebo_model_path},
     )
 
     # 3. ros_gz bridge for LiDAR (Gazebo /scan → ROS 2 /scan)
@@ -94,45 +97,12 @@ def generate_launch_description():
         output="screen",
     )
 
-    # 4. RPLidar C1M1 R2 lidar_node
-    # In simulation mode, the node will try to open /dev/rplidar (won't work),
-    # but ros_gz bridge provides /scan data which the node will publish
-    lidar_node = Node(
-        package="nidar_lidar",
-        executable="lidar_node",
-        name="lidar_node",
-        parameters=[
-            {
-                "serial_port": "/dev/rplidar",
-                "baudrate": 460800,
-                "frame_id": "laser",
-                "scan_mode": "D360",
-                "angle_compensate": True,
-                "ignore_outliers": False,
-                "max_range": 12.0,
-                "min_range": 0.1,
-                "lidar_auto_reconnect": False,
-            }
-        ],
-        output="screen",
-    )
-
-    # 5. RViz (optional)
-    rviz = Node(
-        package="rviz2",
-        executable="rviz2",
-        arguments=["-d", rviz_config],
-        condition=IfCondition(LaunchConfiguration("use_rviz")),
-        output="screen",
-    )
-
     return LaunchDescription([
+        client_arg,
         rviz_arg,
         set_gazebo_env,
         set_gz_sim_env,
         gz_server,
-        gz_client,
+        gz_gui,
         bridge,
-        lidar_node,
-        rviz,
     ])

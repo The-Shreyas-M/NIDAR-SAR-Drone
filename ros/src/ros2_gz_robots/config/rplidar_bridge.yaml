@@ -1,8 +1,23 @@
 # ros_gz_bridge configuration for RPLidar C1M1 R2 simulation
 # Maps Gazebo topics → ROS 2 topics for LiDAR scanning data
+#
+# For Gazebo Fortress (gz-sim), the ray sensor publishes to:
+#   /world/<world_name>/model/<model_name>/link/<link_name>/sensor/<sensor_name>/scan
+#
+# The sensor element in nidar_test.sdf has:
+#   name="rplidar_sensor", type="ray"
+#   attached to link "dome" in model "rplidar_c1m1_r2"
+#
+# For simpler mapping, we also subscribe to /scan which may be published by some configs
 
-# Gazebo sensor topic (ray sensor outputs to /scan by default in Gazebo 11)
-- ros_topic_name: "/scan"
-  gz_topic_name: "/scan"
-  ros_type_name: "sensor_msgs/msg/LaserScan"
-  gz_type_name: "gz.msgs.LaserScan"
+# Primary mapping: Gazebo ray sensor → ROS 2 LaserScan
+- from: /world/nidar_map/model/rplidar_c1m1_r2/link/dome/sensor/rplidar_sensor/scan
+  to: /scan
+  ros_type_name: sensor_msgs/msg/LaserScan
+  gz_type_name: gz.msgs.LaserScan
+
+# Fallback mapping: direct /scan topic (some Gazebo versions publish here)
+- from: /scan
+  to: /scan
+  ros_type_name: sensor_msgs/msg/LaserScan
+  gz_type_name: gz.msgs.LaserScan
