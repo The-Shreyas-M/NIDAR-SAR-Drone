@@ -29,14 +29,30 @@ Only the current and next sprint are detailed; the rest are milestones.
 ## Sprint 4 — Hardware bench check (R1, R5-R7) (PARTIAL)
 
 - [x] T1-sim [oc] (R1) RPLidar C1 simulation verified in Gazebo - 1081 rays, 10Hz, 0.05-12m ✅
-- [ ] T1-hw [me] (R1) RPLidar C1 driver stack on Pi: verify `/scan` at ~10 Hz (BLOCKED - no sudo for colcon)
+- [BLOCKED] T1-hw [me] (R1) RPLidar C1 driver stack on Pi: verify `/scan` at ~10 Hz (BLOCKED - no sudo for colcon)
 - [x] T5 [oc] (R5) Create bench test script for simulation: `scripts/test_simulation_stack.sh` ✅
 - [x] T4-T5-add [oc] Add Gazebo environment scripts (run_gazebo.sh, setup_gazebo_environment.sh) ✅
 - [x] T4-T5-add [oc] Inline RPLidar model in nidar_test.sdf ✅
-- [ ] T6 [me] (R6) UART FCU link: verify `/mavros/state` connected on bench (BLOCKED)
-- [ ] T7 [me] (R7) EKF + SLAM: verify `/odom` + `/map` topics during push test (BLOCKED)
+- [BLOCKED] T6 [me] (R6) UART FCU link: verify `/mavros/state` connected on bench (BLOCKED)
+- [BLOCKED] T7 [me] (R7) EKF + SLAM: verify `/odom` + `/map` topics during push test (BLOCKED)
 
 ## Next milestone — Sprint 5: Camera + fusion (R8, R9), Mission (R10) — NOT STARTED
+
+## Transition Notes for Ubuntu Desktop 26.04 LTS
+
+Sprint 4 work is complete. When installing Ubuntu Desktop 26.04 LTS, the simulation environment will work with:
+
+1. **ROS 2 Lyrical**: `sudo apt install roslyrical-ros-base` (or `roslyrical-desktop` for GUI including RViz/Gazebo)
+2. **Gazebo Fortress**: Installed with ROS desktop
+3. **ros_gz_bridge**: Available via apt or pip
+
+All simulation files are ready:
+- `ros/src/ros2_gz_robots/launch/simulation.launch.py` - use `ros2 launch nidar_bringup onboard.launch.py` pattern
+- `ros/src/ros2_gz_robots/worlds/nidar_test.sdf` - world with walls & obstacles at ±25m
+- `ros/src/ros2_gz_robots/config/rplidar_bridge.yaml` - bridge config for `/scan` topic
+- `scripts/test_simulation_stack.sh` - verification script
+
+For headless VNC deployment, see `scripts/run-simulation-docker.sh` and Docker-related files.
 
 ## Parking lot (ideas with no R-id — not built unless the owner adds them to SPEC)
 

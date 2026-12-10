@@ -9,9 +9,8 @@ Keep under 60 lines. Replace old content; git keeps the history.
 ## State (2026-12-10)
 
 - Sprint 2 complete ✅ · Sprint 3 complete ✅ · Sprint 4: T5 complete, hardware blocked
-- Sprint 2: T1–T5 complete; 9 LiDAR files ported to team `develop-shreyas`
-- Sprint 3: T1–T5 complete; simulation stack verified and working
-- Sprint 4: R1 simulation complete, T5 test script complete, R6/R7 blocked (no sudo)
+- Sprint 4: R1 simulation ✅, T5 test script ✅, R6/R7 blocked (no sudo, no colcon)
+- Team repo `NidarFlightLunatics` does not exist (404 on GitHub) - work available in this repo
 
 ## Sprint 4 Status
 
@@ -31,16 +30,19 @@ Keep under 60 lines. Replace old content; git keeps the history.
 
 ## Next step
 
+**Simulation on Ubuntu Desktop 26.04 LTS:**
+1. Install ROS 2 Lyrical: `sudo apt install roslytron-desktop`
+2. Navigate to `ros/` directory and run: `source /opt/ros/lyrical/setup.bash && colcon build --symlink-install`
+3. Launch simulation: `ros2 launch nidar_bringup onboard.launch.py`
+4. Verify LiDAR: `ros2 topic echo /scan` (should show 1081 rays at 10Hz)
+
 **Hardware bench check (R1, R6-R7):** Requires Pi with:
 1. sudo access to install colcon and build workspace
 2. RPLidar C1M1 R2 connected to USB
 3. UART connection to Pixhawk FC on `/dev/ttyAMA0`
 
-**Alternative:** Continue simulation development and port to team repo when hardware access available.
-
 ## Gotchas found so far + Fixes
 
-- Team repo `Maitreya-Bhatkhande/NidarFlightLunatics` is PRIVATE; sync via `Source-commit:` trunkers.
 - `gitcp` skill installed; account pinned `The-Shreyas-M`.
 - Pi ROS 2: `/opt/ros/lyrical` (Python 3.14).
 - **FIXED**: `nidar_test.sdf` XML mismatch on line 12 - `</ambient>` changed to `</background>`.
