@@ -2,20 +2,20 @@
 
 Keep under 60 lines. Replace old content; git keeps the history.
 
-/goal Sprint 3 complete ✅ · Sprint 4 simulation verified ✅ · Hardware bench check blocked (no sudo)
+/goal Sprint 3 complete ✅ · Sprint 4 T5 complete: test_simulation_stack.sh ✓ · Hardware bench check blocked (no sudo)
 
 **Open a new session for every sprint, on Sonnet or Opus (not the top model).** A long session re-reads itself every turn and is the biggest cost.
 
 ## State (2026-12-10)
 
-- Sprint 2 complete ✅ · Sprint 3 complete ✅ · Sprint 4: Simulation verified, hardware blocked
+- Sprint 2 complete ✅ · Sprint 3 complete ✅ · Sprint 4: T5 complete, hardware blocked
 - Sprint 2: T1–T5 complete; 9 LiDAR files ported to team `develop-shreyas`
 - Sprint 3: T1–T5 complete; simulation stack verified and working
-- Sprint 4: R1 simulation verified (Gazebo); R6/R7 blocked (no sudo for colcon)
+- Sprint 4: R1 simulation complete, T5 test script complete, R6/R7 blocked (no sudo)
 
 ## Sprint 4 Status
 
-**R1 (Simulation):** ✅ Gazebo Fortress running, RPLidar C1M1 R2 model with correct specs (1081 rays, 10Hz, 0.05-12m)
+**R1 (Simulation):** ✅ Gazebo Fortress running with inlined RPLidar C1M1 R2 (1081 rays, 10Hz, 0.05-12m)
 
 **R5:** ✅ `scripts/test_simulation_stack.sh` created - pass/fail verification for simulation
 
@@ -24,6 +24,10 @@ Keep under 60 lines. Replace old content; git keeps the history.
 **Bridge config:** ✅ `ros/src/ros2_gz_robots/config/rplidar_bridge.yaml` updated for Gazebo Fortress topic mapping
 
 **Simulation launch:** ✅ Updated `simulation.launch.py` for gz-sim10 instead of Gazebo 11
+
+**World file:** ✅ `nidar_test.sdf` inlined RPLidar model, removed external includes
+
+**Environment scripts:** ✅ Added `run_gazebo.sh` and `setup_gazebo_environment.sh`
 
 ## Next step
 

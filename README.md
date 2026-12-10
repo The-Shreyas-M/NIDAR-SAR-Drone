@@ -137,14 +137,16 @@ This code simulates the RPLidar C1M1 R2 on your computer — **not the real LiDA
 - We use a bridge to translate the video game dunk sounds into something ROS can understand
 - This lets us test our code without having the actual drone
 
-**To run the simulation on your computer:**
+**To run the simulation on your computer (Gazebo Fortress via ROS 2 Lyrical):**
 
 ```bash
-# Install Gazebo 11 (if not already installed)
-sudo apt install gazebo11
-
-# On a machine with ROS 2 Lyrical and the nidar_lidar package built:
+# ROS 2 Lyrical includes Gazebo Fortress (gz-sim 10) as vendor packages
 source /opt/ros/lyrical/setup.bash
+
+# Quick start with environment setup:
+./scripts/run_gazebo.sh --gui
+
+# Or launch directly:
 ros2 launch ros2_gz_robots simulation.launch.py
 ```
 
@@ -162,6 +164,8 @@ You'll see:
 **Files:**
 - `docs/SIMULATION.md` — Full guide with troubleshooting
 - `ros/src/ros2_gz_robots/` — Simulation package (Gazebo model, launch files, config)
+- `scripts/run_gazebo.sh` — Quick launch with full environment setup
+- `scripts/setup_gazebo_environment.sh` — Environment variable setup
 
 ## Repo state
 

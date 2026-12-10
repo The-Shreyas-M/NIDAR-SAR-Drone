@@ -31,6 +31,8 @@ Only the current and next sprint are detailed; the rest are milestones.
 - [x] T1-sim [oc] (R1) RPLidar C1 simulation verified in Gazebo - 1081 rays, 10Hz, 0.05-12m ✅
 - [ ] T1-hw [me] (R1) RPLidar C1 driver stack on Pi: verify `/scan` at ~10 Hz (BLOCKED - no sudo for colcon)
 - [x] T5 [oc] (R5) Create bench test script for simulation: `scripts/test_simulation_stack.sh` ✅
+- [x] T4-T5-add [oc] Add Gazebo environment scripts (run_gazebo.sh, setup_gazebo_environment.sh) ✅
+- [x] T4-T5-add [oc] Inline RPLidar model in nidar_test.sdf ✅
 - [ ] T6 [me] (R6) UART FCU link: verify `/mavros/state` connected on bench (BLOCKED)
 - [ ] T7 [me] (R7) EKF + SLAM: verify `/odom` + `/map` topics during push test (BLOCKED)
 
