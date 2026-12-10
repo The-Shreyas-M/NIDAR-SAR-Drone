@@ -1,7 +1,8 @@
-# Bridge configuration for RPLidar C1M1 R2 in Gazebo Fortress
-# Maps Gazebo ray sensor scan data to ROS 2 LaserScan topic
+# ros_gz_bridge configuration for RPLidar C1M1 R2 simulation
+# Maps Gazebo topics → ROS 2 topics for LiDAR scanning data
 
-- from: /world/nidar_map/model/rplidar_c1m1_r2/link/dome/sensor/rplidar_sensor/scan
-  to: /scan
-  ros_type_name: sensor_msgs/msg/LaserScan
-  gz_type_name: gz.msgs.LaneScannerScan
+# Gazebo sensor topic (ray sensor outputs to /scan by default in Gazebo 11)
+- ros_topic_name: "/scan"
+  gz_topic_name: "/scan"
+  ros_type_name: "sensor_msgs/msg/LaserScan"
+  gz_type_name: "gz.msgs.LaserScan"
