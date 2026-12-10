@@ -85,15 +85,15 @@ sprint docs. Work lands on `develop-shreyas` of the team repo via ports with
 
 ## 13. Simulation
 
-- Gazebo 11 (gzserver + gzclient) on Ubuntu 26.04 with ros_gz bridge.
-- Simulated RPLidar C1M1 model in `ros/src/ros2_gz_robots/`:
-  - SDF model with exact specs from datasheet:
+- Gazebo Fortress (gz-sim 10.7.0) on Ubuntu 26.04 via ROS 2 Lyrical vendor packages.
+- Simulated RPLidar C1M1 model inlined in `ros/src/ros2_gz_robots/worlds/nidar_test.sdf`:
+  - SDF 1.7 format with exact specs from datasheet:
     - 360° scanning, 12 m max, 5 cm min, ~10 Hz
     - 1081 points per rotation, ~0.72° angular resolution
-  - Mesh: flat dome + scan unit geometry, neon accent ring.
-  - Sensor: `ray:sensor` with 1081 rays (C1M1 R2 D360 mode).
-- Bridge config: `config/rplidar_bridge.yaml` mapping Gazebo `/rplidar_c1m1_r2/scan` → ROS 2 `/scan`.
-- Launch: `simulation.launch.py` starts gzserver + gzclient + ros_gz bridge + lidar_node + optional rviz2.
+  - Model: flat dome + scan unit geometry, neon accent ring.
+  - Sensor: ray sensor with 1081 samples, 0.05-12m range.
+- Bridge config: `config/rplidar_bridge.yaml` mapping Gazebo `/world/nidar_map/model/rplidar_c1m1_r2/link/dome/sensor/rplidar_sensor/scan` → ROS 2 `/scan`.
+- Launch: `simulation.launch.py` starts gz-sim server + optional GUI + ros_gz bridge + optional rviz2.
 
 ## 14. Hardware
 

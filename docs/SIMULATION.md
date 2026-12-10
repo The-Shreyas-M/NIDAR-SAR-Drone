@@ -186,9 +186,10 @@ If your friend ever changes the number of rays in the SDF, our ROS 2 node will s
 
 | Problem | Fix |
 |---------|-----|
-| Gazebo won't start | Install Gazebo 11: `sudo apt install gazebo11` |
+| Gazebo won't start | Install ROS 2 Lyrical with Gazebo vendor packages: `apt install ros-lyrical-gz-sim-vendor` |
+| Library loading errors | Run `source scripts/setup_gazebo_environment.sh` or use `./scripts/run_gazebo.sh` |
 | /scan shows "all INF or 0" | Check Gazebo is running and bridge is up. Close Gazebo + ros_gz window, restart `simulation.launch.py`. |
-| rviz2 crashes (No such file) | Install RViz2: `sudo apt install rviz2` |
+| rviz2 crashes (No such file) | Install RViz2: `sudo apt install ros-lyrical-rviz2` |
 | lidar_node logs "not found at /dev/rplidar" | This is normal in simulation — ignore it. The real test is `/scan` appearing in topic list (use `ros2 topic echo`). |
 | I see a LIDAR topic but OSPH/SLAM don't work | SLAM expects `/scan` frame ID = `laser`. Make sure `lidar_node` has `frame_id:=laser` in parameters. |
 
